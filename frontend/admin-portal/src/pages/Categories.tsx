@@ -3,12 +3,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getCategories, createCategory, updateCategory, deleteCategory } from '@/api/client';
 import type { Category } from '@/types';
 import { Plus, Pencil, Trash2, X, FolderOpen } from 'lucide-react';
+import { BilingualInput } from '@/components/BilingualField';
 
 export default function Categories() {
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [name, setName] = useState('');
+  const [nameAm, setNameAm] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
 
   const { data, isLoading } = useQuery({
@@ -24,7 +26,8 @@ export default function Categories() {
     : [];
 
   const createMut = useMutation({
-    mutationFn: (catName: string) => createCategory({ category: catName }),
+    mutationFn: ({ catName, catNameAm }: { catName: string; catNameAm: string }) =>
+      createCategory({ category: catName, ...(catNameAm ? { category_am: catNameAm } : {}) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       closeModal();
@@ -32,8 +35,8 @@ export default function Categories() {
   });
 
   const updateMut = useMutation({
-    mutationFn: ({ id, catName }: { id: string; catName: string }) =>
-      updateCategory(id, { category: catName }),
+    mutationFn: ({ id, catName, catNameAm }: { id: string; catName: string; catNameAm: string }) =>
+      updateCategory(id, { category: catName, category_am: catNameAm }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       closeModal();
@@ -51,12 +54,14 @@ export default function Categories() {
   const openCreate = () => {
     setEditing(null);
     setName('');
+    setNameAm('');
     setModalOpen(true);
   };
 
   const openEdit = (cat: Category) => {
     setEditing(cat);
     setName(cat.category || cat.title || cat.name);
+    setNameAm(cat.category_am || '');
     setModalOpen(true);
   };
 
@@ -64,14 +69,15 @@ export default function Categories() {
     setModalOpen(false);
     setEditing(null);
     setName('');
+    setNameAm('');
   };
 
   const handleSubmit = () => {
     if (!name.trim()) return;
     if (editing) {
-      updateMut.mutate({ id: editing.name, catName: name.trim() });
+      updateMut.mutate({ id: editing.name, catName: name.trim(), catNameAm: nameAm.trim() });
     } else {
-      createMut.mutate(name.trim());
+      createMut.mutate({ catName: name.trim(), catNameAm: nameAm.trim() });
     }
   };
 
@@ -109,7 +115,12 @@ export default function Categories() {
             <tbody className="divide-y divide-gray-200">
               {categories.map((cat) => (
                 <tr key={cat.name} className="hover:bg-gray-50">
-                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900">{cat.category}</td>
+                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900">
+                    {cat.category}
+                    {cat.category_am ? (
+                      <span className="block text-xs font-normal text-gray-500 font-ethiopic">{cat.category_am}</span>
+                    ) : null}
+                  </td>
                   <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-600">{cat.course_count}</td>
                   <td className="whitespace-nowrap px-6 py-4 text-right">
                     <div className="inline-flex items-center gap-2">
@@ -140,15 +151,18 @@ export default function Categories() {
               <h2 className="text-lg font-bold text-gray-900">{editing ? 'Edit Category' : 'New Category'}</h2>
               <button onClick={closeModal} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
             </div>
-            <input
-              type="text"
-              placeholder="Category name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-1 focus:ring-gray-500"
-              autoFocus
-              onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-            />
+            <div onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}>
+              <BilingualInput
+                label="Category name"
+                required
+                value={name}
+                onChange={setName}
+                valueAm={nameAm}
+                onChangeAm={setNameAm}
+                placeholder="Category name"
+                maxLength={140}
+              />
+            </div>
             <div className="mt-4 flex justify-end gap-2">
               <button onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
               <button onClick={handleSubmit} disabled={!name.trim() || isSaving} className="rounded-lg bg-dark px-4 py-2 text-sm font-medium text-white hover:bg-dark/90 disabled:opacity-50">

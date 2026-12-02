@@ -1,3 +1,5 @@
+import { useContentLang } from '@/lib/contentLanguage';
+import { loc } from '@/lib/localize';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -101,6 +103,7 @@ function RecommendationSkeleton() {
 
 export default function Dashboard() {
   const { t } = useTranslation(['common', 'pages']);
+  const lang = useContentLang();
   const { user } = useAuth();
 
   // Fetch enrolled courses
@@ -364,14 +367,14 @@ export default function Dashboard() {
                   <div className="aspect-video overflow-hidden">
                     <img
                       src={getCourseImageUrl(course)}
-                      alt={course.title}
+                      alt={loc(course, 'title', lang)}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
                     />
                   </div>
                   <div className="p-4">
                     <h3 className="font-heading font-semibold text-dark text-sm line-clamp-2 mb-3">
-                      {course.title}
+                      {loc(course, 'title', lang)}
                     </h3>
                     <div className="mb-2">
                       <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
@@ -428,14 +431,14 @@ export default function Dashboard() {
                     <div className="aspect-video overflow-hidden">
                       <img
                         src={getCourseImageUrl(course)}
-                        alt={course.title}
+                        alt={loc(course, 'title', lang)}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         loading="lazy"
                       />
                     </div>
                     <div className="p-4">
                       <h3 className="font-heading font-semibold text-dark text-sm line-clamp-2 mb-2">
-                        {course.title}
+                        {loc(course, 'title', lang)}
                       </h3>
                       <div className="flex items-center gap-2 mb-2">
                         <Avatar

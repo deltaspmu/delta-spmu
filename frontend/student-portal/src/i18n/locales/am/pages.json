@@ -140,7 +140,11 @@
     "submit_review": "ግምገማ አስገባ",
     "no_reviews": "ገና ግምገማ የለም።",
     "access_expires": "መዳረሻ በ{{days}} ቀናት ያበቃል",
-    "access_expired": "ለዚህ ኮርስ መዳረሻዎ አልፏል።"
+    "access_expired": "ለዚህ ኮርስ መዳረሻዎ አልፏል።",
+    "chapter_n": "ምዕራፍ {{n}}",
+    "lessons_count": "{{count}} ትምህርቶች",
+    "no_description": "ለዚህ ኮርስ እስካሁን መግለጫ የለም።",
+    "curriculum_soon": "የሥርዓተ ትምህርቱ ዝርዝር በቅርቡ ይቀርባል።"
   },
   "learn": {
     "lesson_complete": "ትምህርት ተጠናቋል",
@@ -152,7 +156,8 @@
     "course_complete_message": "እንኳን ደስ አለዎት! ሁሉንም ትምህርቶች አጠናቀዋል።",
     "view_certificate": "ሰርቲፊኬትዎን ይመልከቱ",
     "locked_lesson": "ይህንን ለመክፈት ቀዳሚውን ትምህርት ያጠናቅቁ።",
-    "video_progress": "የቪዲዮ ሂደት"
+    "video_progress": "የቪዲዮ ሂደት",
+    "back_to_course": "ወደ ኮርሱ ተመለስ"
   },
   "quiz": {
     "title": "ፈተና",
@@ -167,7 +172,8 @@
     "passing_score": "ማለፊያ ውጤት: {{score}}%",
     "attempts_remaining": "ቀሪ ሙከራዎች: {{count}}",
     "no_attempts": "ቀሪ ሙከራ የለም።",
-    "retry_quiz": "ፈተና ዳግም ሞክር"
+    "retry_quiz": "ፈተና ዳግም ሞክር",
+    "correct_label": "ትክክል፦"
   },
   "profile": {
     "title": "መገለጫ",

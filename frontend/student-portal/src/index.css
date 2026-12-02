@@ -16,8 +16,10 @@
   --color-error: #EF4444;
   --color-info: #3B82F6;
   /* Brand fonts (substitutes for licensed Wensley + Visia Pro — see index.html). */
-  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  /* Noto Ethiopic only supplies glyphs Playfair/Inter lack (Amharic). */
+  --font-heading: 'Playfair Display', 'Noto Serif Ethiopic', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+  --font-ethiopic: 'Noto Sans Ethiopic', 'Inter', system-ui, sans-serif;
 }
 
 /* Base styles */

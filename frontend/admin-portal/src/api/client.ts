@@ -284,6 +284,8 @@ export async function updateCategory(name: string, data: Record<string, any>) {
   return call('lms.lms.api.admin_rename_category', {
     category: name,
     new_category: data.category,
+    // undefined = leave unchanged; '' clears the Amharic label
+    ...(data.category_am !== undefined ? { category_am: data.category_am } : {}),
   });
 }
 

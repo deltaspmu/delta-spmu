@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useContentLang } from '@/lib/contentLanguage';
+import { hasAmharic, loc } from '@/lib/localize';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -94,6 +96,8 @@ function CourseCard({ course }: CourseCardProps) {
   const { t } = useTranslation(['common', 'pages']);
   const { toggleWishlist, isInWishlist } = useWishlist();
   const wishlisted = isInWishlist(course.name);
+  const lang = useContentLang();
+  const title = loc(course, 'title', lang);
 
   return (
     <Link
@@ -104,14 +108,14 @@ function CourseCard({ course }: CourseCardProps) {
       <div className="relative aspect-video overflow-hidden">
         <img
           src={getCourseImageUrl(course)}
-          alt={course.title}
+          alt={title}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           loading="lazy"
         />
         {/* Category badge */}
         {course.category && (
           <span className="absolute top-3 left-3 bg-dark/90 text-white text-xs font-medium px-2.5 py-1 rounded-full backdrop-blur-sm">
-            {course.category}
+            {loc(course, 'category', lang)}
           </span>
         )}
         {/* Wishlist heart */}
@@ -150,8 +154,16 @@ function CourseCard({ course }: CourseCardProps) {
       {/* Content */}
       <div className="p-4 flex flex-col flex-1">
         <h3 className="font-heading font-semibold text-dark text-base line-clamp-2 mb-2">
-          {course.title}
+          {title}
         </h3>
+        {hasAmharic(course) && (
+          <span
+            className="self-start -mt-1 mb-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary-dark"
+            title={t('common:content_language.available_in_amharic')}
+          >
+            EN · <span className="font-ethiopic">አማ</span>
+          </span>
+        )}
 
         {/* Instructor */}
         <div className="flex items-center gap-2 mb-2">
@@ -303,15 +315,23 @@ export default function Courses() {
 
   const totalPages = Math.max(1, Math.ceil(totalCourses / PAGE_SIZE));
 
-  const categories: string[] = useMemo(() => {
+  const contentLang = useContentLang();
+  // Option value stays the category docname (the filter key); only the label
+  // follows the language of instruction.
+  const categories: { value: string; label: string }[] = useMemo(() => {
     if (!categoriesData) return [];
     if (Array.isArray(categoriesData)) {
       return categoriesData.map((c: unknown) =>
-        typeof c === 'string' ? c : (c as { name: string }).name
+        typeof c === 'string'
+          ? { value: c, label: c }
+          : {
+              value: (c as { name: string }).name,
+              label: loc({ ...(c as object), category: (c as { category?: string; name: string }).category || (c as { name: string }).name }, 'category', contentLang),
+            }
       );
     }
     return [];
-  }, [categoriesData]);
+  }, [categoriesData, contentLang]);
 
   const handlePageChange = useCallback((newPage: number) => {
     setPage(newPage);
@@ -419,8 +439,8 @@ export default function Courses() {
             >
               <option value="">{t('pages:courses.all_categories')}</option>
               {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
+                <option key={cat.value} value={cat.value}>
+                  {cat.label}
                 </option>
               ))}
             </select>

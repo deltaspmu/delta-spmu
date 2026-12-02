@@ -144,5 +144,15 @@
     "en": "English",
     "am": "አማርኛ",
     "switch_to": "Switch language to {{language}}"
+  },
+  "content_language": {
+    "label": "Language of instruction",
+    "short_label": "Course language",
+    "english": "English",
+    "amharic": "አማርኛ",
+    "available_in_amharic": "Available in Amharic",
+    "amharic_coming_soon": "Amharic version coming soon",
+    "partial_note": "Some parts of this course are only available in English.",
+    "hint": "Choose the language you want to study this course in. This doesn't change the app language."
   }
 }
