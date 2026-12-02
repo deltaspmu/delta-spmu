@@ -73,7 +73,7 @@ export default function HeroBannerCarousel({ courses }: HeroBannerCarouselProps)
               {loc(course, 'short_introduction', lang) || loc(course, 'description', lang)}
             </p>
             <Link
-              to={`/courses/${course.name}`}
+              to={`/course/${course.name}`}
               className="inline-flex items-center gap-2 bg-dark text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity w-fit"
             >
               {t('buttons.view_course')}

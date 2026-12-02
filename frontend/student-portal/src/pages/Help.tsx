@@ -23,12 +23,12 @@ const FAQ_DATA: FAQSection[] = [
       {
         question: 'How do I create an account?',
         answer:
-          'Click the "Sign Up" button on the homepage or visit the registration page. Fill in your name, email, and password, then verify your email address through the confirmation link we send you.',
+          'Click the "Register" button on the homepage or visit the registration page. Fill in your name, email, and password, then verify your email address through the confirmation link we send you.',
       },
       {
-        question: 'How do I enroll in a course?',
+        question: 'How do I register for a course?',
         answer:
-          'Browse our course catalog, select the course you are interested in, and click "Enroll Now." Complete the payment process using one of our supported payment methods, and you will get immediate access.',
+          'Browse our course catalog, select the course you are interested in, and click "Register Now." Complete the payment process using one of our supported payment methods, and you will get immediate access.',
       },
       {
         question: 'What payment methods are accepted?',

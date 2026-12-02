@@ -157,7 +157,7 @@ export default function Layout({ children, showFooter = true }: LayoutProps) {
           className="flex items-center gap-2 text-lg font-bold tracking-tight text-dark"
         >
           <BookOpen className="h-6 w-6 text-primary-dark" />
-          <span className="font-heading">{t('app_name')}</span>
+          <span className={`font-heading ${isAuthenticated ? '' : 'hidden sm:inline'}`}>{t('app_name')}</span>
         </Link>
 
         {/* Desktop nav */}
@@ -258,16 +258,16 @@ export default function Layout({ children, showFooter = true }: LayoutProps) {
               )}
             </div>
           ) : (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 to="/login"
-                className="rounded-lg px-4 py-2 text-sm font-medium text-dark-light transition-colors hover:bg-primary-light/30 hover:text-dark"
+                className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-dark transition-colors hover:bg-primary-light/30 sm:px-4 md:border-transparent md:font-medium md:text-dark-light md:hover:text-dark"
               >
                 {t('auth.login')}
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-dark px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-dark-light"
+                className="whitespace-nowrap rounded-lg bg-dark px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-dark-light sm:px-4 md:font-medium"
               >
                 {t('auth.register')}
               </Link>

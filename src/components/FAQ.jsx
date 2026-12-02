@@ -17,7 +17,7 @@ const fadeUp = {
 const faqs = [
   {
     id: "experience",
-    question: "Do I need prior experience to enroll?",
+    question: "Do I need prior experience to register?",
     answer:
       "No prior cosmetic or beauty experience is required for our core brow certifications. Our curriculum is designed to take you from fundamentals through to clinical-level proficiency with structured, hands-on training.",
   },
@@ -31,7 +31,7 @@ const faqs = [
     id: "online",
     question: "Is there an online learning component?",
     answer:
-      "Yes. Upon enrollment approval, you receive immediate access to our digital LMS platform where you complete theoretical modules before attending in-person practical sessions at our Addis Ababa campus.",
+      "Yes. Once your registration is approved, you receive immediate access to our digital LMS platform where you complete theoretical modules before attending in-person practical sessions at our Addis Ababa campus.",
   },
   {
     id: "certification",
@@ -43,7 +43,7 @@ const faqs = [
     id: "cost",
     question: "What are the tuition fees and payment options?",
     answer:
-      "Tuition varies by program level. We offer flexible payment plans and early enrollment discounts. Contact our admissions team for detailed pricing and to discuss the payment structure that works best for you.",
+      "Tuition varies by program level. We offer flexible payment plans and early registration discounts. Contact our admissions team for detailed pricing and to discuss the payment structure that works best for you.",
   },
   {
     id: "materials",

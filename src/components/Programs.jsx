@@ -1,14 +1,18 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import config from "../config";
+import { getPublicCourses } from "../lib/api";
 
-const PROGRAMS = [
+// Shown only until the live catalogue loads (or if it cannot be reached). They
+// carry no discount / "coming soon" tags and link to the full course list,
+// because those facts come from the backend.
+const FALLBACK_PROGRAMS = [
   {
     number: "01",
     title: "Ombré Brows Artistry",
     description:
       "Our flagship certification. Master soft, gradient ombré brows — from skin science and color theory through brow mapping, machine work, and a full live procedure.",
-    promo: "50% Off",
   },
   {
     number: "02",
@@ -21,18 +25,32 @@ const PROGRAMS = [
     title: "Nano Brows Artistry",
     description:
       "Ultra-fine, machine hairstrokes that mimic natural brow hair for precise, realistic definition across a wide range of skin types.",
-    comingSoon: true,
   },
   {
     number: "04",
     title: "Lip Blush & Lip Neutralization",
     description:
       "Enhance natural lip color and shape with soft lip blush, and correct dark or cool lips with professional neutralization techniques.",
-    comingSoon: true,
   },
 ];
 
+const pad = (n) => String(n).padStart(2, "0");
+
+function toProgram(course, i) {
+  const upcoming = Number(course.upcoming) === 1;
+  const pct = Math.round(Number(course.discount_percent) || 0);
+  return {
+    number: pad(i + 1),
+    title: course.title,
+    description: course.short_introduction || "",
+    href: `${config.studentPortalUrl}/course/${encodeURIComponent(course.name)}`,
+    comingSoon: upcoming,
+    promo: !upcoming && pct > 0 ? `${pct}% Off` : null,
+  };
+}
+
 function ProgramCard({ program, index }) {
+  const href = program.href || config.coursesUrl;
   return (
     <motion.div
       initial={{ opacity: 0, y: 50 }}
@@ -45,10 +63,13 @@ function ProgramCard({ program, index }) {
       }}
       className="h-full"
     >
-      <motion.div
+      <motion.a
+        href={href}
+        data-cta="program-learn-more"
+        aria-label={`Learn more about ${program.title}`}
         whileHover={{ scale: 1.015 }}
         transition={{ type: "spring", stiffness: 300, damping: 25 }}
-        className="group relative flex h-full flex-col justify-between overflow-hidden bg-charcoal p-8 transition-all duration-500 hover:shadow-[inset_0_0_60px_rgba(209,191,174,0.05),0_25px_80px_rgba(0,0,0,0.25)] md:p-10 lg:p-12"
+        className="group relative flex h-full flex-col justify-between no-underline overflow-hidden bg-charcoal p-8 transition-all duration-500 hover:shadow-[inset_0_0_60px_rgba(209,191,174,0.05),0_25px_80px_rgba(0,0,0,0.25)] md:p-10 lg:p-12"
       >
         {/* Hover border reveal — all four sides */}
         <div className="pointer-events-none absolute inset-0 border border-transparent transition-colors duration-700 group-hover:border-nude/20" />
@@ -101,12 +122,12 @@ function ProgramCard({ program, index }) {
         <span className="pointer-events-none absolute -bottom-6 -right-3 select-none font-heading text-[8rem] leading-none text-white/[0.015] transition-colors duration-700 group-hover:text-nude/[0.04] lg:text-[10rem]">
           {program.number}
         </span>
-      </motion.div>
+      </motion.a>
     </motion.div>
   );
 }
 
-function ImageTile() {
+function ImageTile({ spanClass }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -122,7 +143,7 @@ function ImageTile() {
       whileInView={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
       transition={{ duration: 1.4, ease: [0.65, 0, 0.35, 1] }}
-      className="relative h-full min-h-[400px] overflow-hidden md:min-h-0"
+      className={"relative h-full min-h-[400px] overflow-hidden md:min-h-0 " + spanClass}
     >
       <motion.img
         src="/images/Academic programs.jpg"
@@ -150,6 +171,26 @@ function ImageTile() {
 }
 
 export default function Programs() {
+  const [programs, setPrograms] = useState(() => FALLBACK_PROGRAMS);
+
+  useEffect(() => {
+    let cancelled = false;
+    getPublicCourses()
+      .then((courses) => {
+        if (!cancelled && courses.length) setPrograms(courses.map(toProgram));
+      })
+      .catch(() => {
+        // Keep the fallback cards; they still lead to the course list.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // The image tile fills whatever is left of the last 12-column row.
+  const rest = programs.length % 3;
+  const imageSpan = rest === 1 ? "md:col-span-8" : rest === 2 ? "md:col-span-4" : "md:col-span-12";
+
   return (
     <section id="programs" className="relative bg-charcoal py-20 sm:py-28 md:py-40">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
@@ -190,37 +231,17 @@ export default function Programs() {
             transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="max-w-xs font-body text-[13px] font-light leading-relaxed text-white/35"
           >
-            Four professional certifications spanning permanent makeup and bridal beauty — two open for enrollment now, with more coming soon.
+            Professional certifications spanning permanent makeup and bridal beauty — register for an open course today, with more coming soon.
           </motion.p>
         </div>
 
-        {/* ── Grid — 4 program cards + 1 image tile ──
-             Desktop:
-             ┌──────────┬──────────┬──────────┐
-             │ Card 01  │ Card 02  │ Card 03  │
-             ├──────────┼──────────┴──────────┤
-             │ Card 04  │        IMAGE        │
-             └──────────┴─────────────────────┘
-        */}
         <div className="grid gap-2 md:grid-cols-12 md:auto-rows-[minmax(320px,1fr)]">
-          {/* Row 1 */}
-          <div className="md:col-span-4">
-            <ProgramCard program={PROGRAMS[0]} index={0} />
-          </div>
-          <div className="md:col-span-4">
-            <ProgramCard program={PROGRAMS[1]} index={1} />
-          </div>
-          <div className="md:col-span-4">
-            <ProgramCard program={PROGRAMS[2]} index={2} />
-          </div>
-
-          {/* Row 2 */}
-          <div className="md:col-span-4">
-            <ProgramCard program={PROGRAMS[3]} index={3} />
-          </div>
-          <div className="md:col-span-8">
-            <ImageTile />
-          </div>
+          {programs.map((program, i) => (
+            <div key={program.href || program.title} className="md:col-span-4">
+              <ProgramCard program={program} index={i} />
+            </div>
+          ))}
+          <ImageTile spanClass={imageSpan} />
         </div>
       </div>
     </section>

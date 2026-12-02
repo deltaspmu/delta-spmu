@@ -75,3 +75,18 @@ export async function submitContactForm({ name, email, subject, message }) {
   }
   return body?.message ?? body;
 }
+
+/**
+ * Fetch the published course catalogue (guest endpoint). Returns the same
+ * records the student portal lists, so titles, discounts and "coming soon"
+ * flags on the marketing site always match the backend.
+ */
+export async function getPublicCourses() {
+  const res = await fetch(
+    `${config.apiUrl}/api/method/lms.lms.api.get_courses?limit=12`,
+  );
+  if (!res.ok) throw new Error("Could not load courses.");
+  const body = await res.json();
+  const courses = body?.message?.courses ?? body?.message ?? [];
+  return Array.isArray(courses) ? courses : [];
+}

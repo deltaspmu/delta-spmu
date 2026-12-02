@@ -168,16 +168,16 @@ export default function Hero() {
                       data-cta="nav-signin"
                       className="inline-flex items-center gap-2 rounded-sm border border-terracotta px-5 py-2.5 font-body text-[12px] font-semibold uppercase tracking-wide text-terracotta transition-colors duration-300 hover:bg-terracotta hover:text-white"
                     >
-                      Sign In
+                      Log in
                     </a>
                   </li>
                   <li>
                     <a
-                      href={config.coursesUrl}
+                      href={config.signupUrl}
                       data-cta="nav-enroll"
                       className="inline-flex items-center gap-2 rounded-sm bg-terracotta px-5 py-2.5 font-body text-[12px] font-semibold uppercase tracking-wide text-white transition-colors duration-300 hover:bg-terracotta-dark"
                     >
-                      Enroll Now
+                      Register
                     </a>
                   </li>
                 </>
@@ -239,27 +239,17 @@ export default function Hero() {
                       onClick={() => setMenuOpen(false)}
                       className="font-body text-sm uppercase tracking-wide text-terracotta transition-colors duration-300 hover:text-charcoal"
                     >
-                      Sign In
+                      Log in
                     </a>
                   </li>
                   <li>
                     <a
                       href={config.signupUrl}
-                      data-cta="nav-signup-mobile"
-                      onClick={() => setMenuOpen(false)}
-                      className="font-body text-sm uppercase tracking-wide text-terracotta transition-colors duration-300 hover:text-charcoal"
-                    >
-                      Sign Up
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={config.coursesUrl}
                       data-cta="nav-enroll-mobile"
                       onClick={() => setMenuOpen(false)}
                       className="mt-2 inline-flex items-center gap-2 rounded-sm bg-terracotta px-6 py-3 font-body text-sm font-semibold uppercase tracking-wide text-white transition-colors duration-300 hover:bg-terracotta-dark"
                     >
-                      Enroll Now
+                      Register
                     </a>
                   </li>
                 </>

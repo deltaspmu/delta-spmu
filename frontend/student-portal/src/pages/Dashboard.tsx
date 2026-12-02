@@ -279,7 +279,7 @@ export default function Dashboard() {
             <StatCard
               icon={<BookOpen className="w-6 h-6 text-primary" />}
               value={enrolledCourses.length}
-              label={t('pages:dashboard.enrolledCourses', 'Enrolled Courses')}
+              label={t('pages:dashboard.enrolledCourses', 'Registered Courses')}
             />
             <StatCard
               icon={<Award className="w-6 h-6 text-primary" />}
@@ -328,7 +328,7 @@ export default function Dashboard() {
               <p className="text-gray-500 mb-4">
                 {t(
                   'pages:dashboard.no_courses',
-                  "You haven't enrolled in any courses yet."
+                  "You haven't registered for any courses yet."
                 )}
               </p>
               <Link
@@ -345,7 +345,7 @@ export default function Dashboard() {
               <p className="text-gray-500 mb-4">
                 {t(
                   'pages:dashboard.all_courses_completed',
-                  "You've completed all your enrolled courses."
+                  "You've completed all your registered courses."
                 )}
               </p>
               <Link
