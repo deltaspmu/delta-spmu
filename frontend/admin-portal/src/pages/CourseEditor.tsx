@@ -20,13 +20,9 @@ import {
 } from '@/api/client';
 import { vimeoService } from '@/api/vimeo';
 import type { Chapter, Lesson } from '@/types';
+import { BilingualInput, BilingualRichText, AmharicBadge } from '@/components/BilingualField';
 import { lessonQuizLinkValue } from '@/utils/lessonQuizLink';
 import { parseVimeoRef, vimeoDurationMinutes } from '@/utils/vimeoRef';
-import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import Link from '@tiptap/extension-link';
-import Placeholder from '@tiptap/extension-placeholder';
-import Image from '@tiptap/extension-image';
 import {
   Save,
   Eye,
@@ -45,122 +41,6 @@ import {
   Pencil,
   CheckCircle,
 } from 'lucide-react';
-
-// ---------------------------------------------------------------------------
-// Tiptap Rich Text Editor Component
-// ---------------------------------------------------------------------------
-function RichTextEditor({
-  content,
-  onChange,
-  placeholder,
-  uploadDocname,
-}: {
-  content: string;
-  onChange: (html: string) => void;
-  placeholder?: string;
-  // When provided, embedded images are attached to this LMS Course doc so
-  // Frappe can track/clean them up. Optional — uploads still work without it.
-  uploadDocname?: string;
-}) {
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [imageError, setImageError] = useState<string | null>(null);
-
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
-      Link.configure({ openOnClick: false }),
-      Placeholder.configure({ placeholder: placeholder || 'Start writing...' }),
-      // Block-level images (not inline) so they sit on their own line like the
-      // figures in the training manual. Rendered with the same rounded styling
-      // the student learn page applies via `prose-img:rounded-lg`.
-      Image.configure({
-        inline: false,
-        HTMLAttributes: { class: 'rounded-lg max-w-full h-auto my-3' },
-      }),
-    ],
-    content,
-    onUpdate: ({ editor: ed }) => onChange(ed.getHTML()),
-  });
-
-  useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
-      editor.commands.setContent(content, { emitUpdate: false });
-    }
-  }, [content]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleImageFile = async (file: File) => {
-    if (!file || !editor) return;
-    if (!file.type.startsWith('image/')) {
-      setImageError('Please choose an image file (PNG, JPG, WEBP).');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError('Image is too large (max 5 MB).');
-      return;
-    }
-    setImageError(null);
-    setUploadingImage(true);
-    try {
-      const result = await uploadFile(file, {
-        doctype: uploadDocname ? 'LMS Course' : undefined,
-        docname: uploadDocname,
-        folder: 'Home',
-      });
-      // Stored as a relative /files/... URL — both portals rewrite /files/* to
-      // the Frappe origin, matching how course thumbnails are stored.
-      editor.chain().focus().setImage({ src: result.file_url }).run();
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?._server_messages ||
-        err?.response?.data?.exception ||
-        err?.message ||
-        'Image upload failed.';
-      setImageError(String(msg));
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
-  if (!editor) return null;
-
-  return (
-    <div className="tiptap-editor border border-gray-300 rounded-lg overflow-hidden">
-      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-gray-200 bg-gray-50">
-        <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} className={`p-1.5 rounded text-xs font-bold ${editor.isActive('bold') ? 'bg-dark text-white' : 'hover:bg-gray-200'}`}>B</button>
-        <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} className={`p-1.5 rounded text-xs italic ${editor.isActive('italic') ? 'bg-dark text-white' : 'hover:bg-gray-200'}`}>I</button>
-        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`p-1.5 rounded text-xs ${editor.isActive('heading', { level: 2 }) ? 'bg-dark text-white' : 'hover:bg-gray-200'}`}>H2</button>
-        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={`p-1.5 rounded text-xs ${editor.isActive('heading', { level: 3 }) ? 'bg-dark text-white' : 'hover:bg-gray-200'}`}>H3</button>
-        <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={`p-1.5 rounded text-xs ${editor.isActive('bulletList') ? 'bg-dark text-white' : 'hover:bg-gray-200'}`}>UL</button>
-        <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`p-1.5 rounded text-xs ${editor.isActive('orderedList') ? 'bg-dark text-white' : 'hover:bg-gray-200'}`}>OL</button>
-        <span className="w-px h-5 bg-gray-300 mx-1" />
-        <button
-          type="button"
-          onClick={() => imageInputRef.current?.click()}
-          disabled={uploadingImage}
-          title="Insert image"
-          className="flex items-center gap-1 p-1.5 rounded text-xs hover:bg-gray-200 disabled:opacity-50"
-        >
-          {uploadingImage ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
-          <span>{uploadingImage ? 'Uploading…' : 'Image'}</span>
-        </button>
-        <input
-          ref={imageInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void handleImageFile(file);
-            e.target.value = '';
-          }}
-        />
-      </div>
-      <EditorContent editor={editor} />
-      {imageError && <p className="px-3 py-1.5 text-xs text-red-600 border-t border-gray-100">{imageError}</p>}
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Course Image Upload
@@ -462,8 +342,9 @@ function LessonRow({
 
         {/* Title + meta */}
         <div className="flex-1 min-w-0">
-          <p className={`text-sm font-medium truncate ${isUnsaved ? 'text-gray-400 italic' : 'text-dark'}`}>
-            {lesson.title || 'Untitled lesson'}
+          <p className={`text-sm font-medium truncate flex items-center gap-2 ${isUnsaved ? 'text-gray-400 italic' : 'text-dark'}`}>
+            <span className="truncate">{lesson.title || 'Untitled lesson'}</span>
+            <AmharicBadge filled={!!(lesson.title_am || '').trim()} />
           </p>
           {(lesson.duration || hasVideo) && (
             <p className="text-xs text-gray-400 mt-0.5">
@@ -524,7 +405,9 @@ function EditLessonModal({
   onSave: (data: Partial<Lesson>) => void;
 }) {
   const [title, setTitle] = useState(lesson.title || '');
+  const [titleAm, setTitleAm] = useState(lesson.title_am || '');
   const [content, setContent] = useState(lesson.content || '');
+  const [contentAm, setContentAm] = useState(lesson.content_am || '');
   const [youtube, setYoutube] = useState(lesson.youtube || '');
   const [quizId, setQuizId] = useState(lesson.quiz_id || '');
   const [duration, setDuration] = useState(lesson.duration || 0);
@@ -534,7 +417,9 @@ function EditLessonModal({
   useEffect(() => {
     if (open) {
       setTitle(lesson.title || '');
+      setTitleAm(lesson.title_am || '');
       setContent(lesson.content || '');
+      setContentAm(lesson.content_am || '');
       setYoutube(lesson.youtube || '');
       setQuizId(lesson.quiz_id || '');
       setDuration(lesson.duration || 0);
@@ -602,18 +487,15 @@ function EditLessonModal({
 
           {/* Title + Duration */}
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_120px] gap-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Lesson Title <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
-                placeholder="e.g. Skin Anatomy Basics"
-              />
-            </div>
+            <BilingualInput
+              label="Lesson Title"
+              required
+              value={title}
+              onChange={setTitle}
+              valueAm={titleAm}
+              onChangeAm={setTitleAm}
+              placeholder="e.g. Skin Anatomy Basics"
+            />
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Duration (min)</label>
               <input
@@ -648,10 +530,12 @@ function EditLessonModal({
 
           {/* Description / Notes */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description / Notes</label>
-            <RichTextEditor
-              content={content}
+            <BilingualRichText
+              label="Description / Notes"
+              value={content}
               onChange={setContent}
+              valueAm={contentAm}
+              onChangeAm={setContentAm}
               placeholder="What will students learn in this lesson..."
               uploadDocname={lesson.course}
             />
@@ -675,7 +559,9 @@ function EditLessonModal({
             onClick={() =>
               onSave({
                 title: title.trim(),
+                title_am: titleAm.trim(),
                 content,
+                content_am: contentAm,
                 youtube: youtube || undefined,
                 quiz_id: lessonQuizLinkValue(quizId),
                 duration,
@@ -782,13 +668,23 @@ function ChapterSection({
         <button type="button" onClick={() => onUpdate({ _expanded: !chapter._expanded })} className="p-1">
           {chapter._expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
         </button>
-        <input
-          type="text"
-          value={chapter.title || ''}
-          onChange={(e) => onUpdate({ title: e.target.value })}
-          placeholder="Chapter title"
-          className="flex-1 px-2 py-1.5 border border-gray-300 rounded text-sm font-medium"
-        />
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-1.5">
+          <input
+            type="text"
+            value={chapter.title || ''}
+            onChange={(e) => onUpdate({ title: e.target.value })}
+            placeholder="Chapter title"
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm font-medium"
+          />
+          <input
+            type="text"
+            lang="am"
+            value={chapter.title_am || ''}
+            onChange={(e) => onUpdate({ title_am: e.target.value })}
+            placeholder="አማርኛ (optional)"
+            className="px-2 py-1.5 border border-dashed border-gray-300 bg-amber-50/30 rounded text-sm font-ethiopic"
+          />
+        </div>
         <span className="text-xs text-gray-400">{chapter._lessons.length} lessons</span>
         <button type="button" onClick={onDelete} className="p-1 text-red-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
       </div>
@@ -833,6 +729,11 @@ export default function CourseEditor() {
   const [title, setTitle] = useState('');
   const [shortIntro, setShortIntro] = useState('');
   const [description, setDescription] = useState('');
+  // Optional Amharic translations — students whose language of instruction is
+  // Amharic see these, falling back to English when empty.
+  const [titleAm, setTitleAm] = useState('');
+  const [shortIntroAm, setShortIntroAm] = useState('');
+  const [descriptionAm, setDescriptionAm] = useState('');
   const [image, setImage] = useState('');
   const [category, setCategory] = useState('');
   const [price, setPrice] = useState(0);
@@ -846,6 +747,8 @@ export default function CourseEditor() {
   const [upcoming, setUpcoming] = useState(false);
   // Learning outcomes (newline-separated, stored in Custom Field on LMS Course)
   const [learningOutcomes, setLearningOutcomes] = useState<string[]>([]);
+  // Amharic outcomes are index-aligned with the English list.
+  const [learningOutcomesAm, setLearningOutcomesAm] = useState<string[]>([]);
   const [newOutcome, setNewOutcome] = useState('');
 
   // Chapters & lessons state
@@ -867,6 +770,9 @@ export default function CourseEditor() {
     setTitle(d.title || '');
     setShortIntro(d.short_introduction || '');
     setDescription(d.description || '');
+    setTitleAm(d.title_am || '');
+    setShortIntroAm(d.short_introduction_am || '');
+    setDescriptionAm(d.description_am || '');
     setImage(d.image || '');
     setCategory(d.category || '');
     setPrice(d.course_price || 0);
@@ -878,12 +784,14 @@ export default function CourseEditor() {
     setUpcoming(!!d.upcoming);
     // Split outcomes by newline, trim, drop blanks
     const outcomesRaw: string = d.learning_outcomes || '';
-    setLearningOutcomes(
-      outcomesRaw
-        .split('\n')
-        .map((s: string) => s.trim())
-        .filter(Boolean),
-    );
+    const outcomes = outcomesRaw
+      .split('\n')
+      .map((s: string) => s.trim())
+      .filter(Boolean);
+    setLearningOutcomes(outcomes);
+    // Amharic lines are stored positionally (blank line = not translated).
+    const am = String(d.learning_outcomes_am || '').split('\n').map((s: string) => s.trim());
+    setLearningOutcomesAm(outcomes.map((_, i) => am[i] || ''));
   }, [courseData]);
 
   // Load chapters
@@ -963,6 +871,14 @@ export default function CourseEditor() {
         published: published ? 1 : 0,
         upcoming: upcoming ? 1 : 0,
         learning_outcomes: learningOutcomes.join('\n'),
+        title_am: titleAm.trim(),
+        short_introduction_am: shortIntroAm.trim(),
+        description_am: descriptionAm.replace(/<[^>]*>/g, '').trim() ? descriptionAm : '',
+        // Keep positions aligned with the English list; drop it entirely when
+        // no line is translated.
+        learning_outcomes_am: learningOutcomes.some((_, i) => (learningOutcomesAm[i] || '').trim())
+          ? learningOutcomes.map((_, i) => (learningOutcomesAm[i] || '').trim()).join('\n')
+          : '',
       };
 
       let courseName = id;
@@ -983,7 +899,7 @@ export default function CourseEditor() {
       // ordering via `idx`. We pass idx instead.
       for (let ci = 0; ci < chapters.length; ci++) {
         const ch = chapters[ci];
-        const chapterData = { title: ch.title, course: courseName, idx: ci + 1 };
+        const chapterData = { title: ch.title, title_am: (ch.title_am || '').trim(), course: courseName, idx: ci + 1 };
         let chName = ch.name;
         if (chName) {
           await updateChapter(chName, chapterData);
@@ -996,6 +912,8 @@ export default function CourseEditor() {
           const lessonData: Record<string, any> = {
             title: ls.title,
             content: ls.content || '',
+            title_am: (ls.title_am || '').trim(),
+            content_am: (ls.content_am || '').replace(/<[^>]*>/g, '').trim() ? ls.content_am : '',
             chapter: chName,
             course: courseName,
             idx: li + 1,
@@ -1223,20 +1141,41 @@ export default function CourseEditor() {
       <div className="admin-card space-y-4">
         <h2 className="font-heading text-lg font-semibold text-dark">Basic Information</h2>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="Course title" />
-        </div>
+        <p className="text-xs text-gray-500 -mt-2">
+          Each text field has an optional <span className="font-ethiopic font-medium">አማርኛ</span> version. Students
+          learning in Amharic see it; empty fields fall back to English.
+        </p>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Short Introduction *</label>
-          <input type="text" value={shortIntro} onChange={(e) => setShortIntro(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="Brief description for cards and previews" />
-        </div>
+        <BilingualInput
+          label="Title"
+          required
+          value={title}
+          onChange={setTitle}
+          valueAm={titleAm}
+          onChangeAm={setTitleAm}
+          placeholder="Course title"
+        />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Description *</label>
-          <RichTextEditor content={description} onChange={setDescription} placeholder="Full course description..." uploadDocname={isNew ? undefined : id} />
-        </div>
+        <BilingualInput
+          label="Short Introduction"
+          required
+          value={shortIntro}
+          onChange={setShortIntro}
+          valueAm={shortIntroAm}
+          onChangeAm={setShortIntroAm}
+          placeholder="Brief description for cards and previews"
+        />
+
+        <BilingualRichText
+          label="Description"
+          required
+          value={description}
+          onChange={setDescription}
+          valueAm={descriptionAm}
+          onChangeAm={setDescriptionAm}
+          placeholder="Full course description..."
+          uploadDocname={isNew ? undefined : id}
+        />
 
         <CourseImageUpload
           image={image}
@@ -1264,12 +1203,29 @@ export default function CourseEditor() {
                   className="flex items-start gap-2 px-3 py-2 bg-emerald-50/50 border border-emerald-100 rounded-lg"
                 >
                   <CheckCircle className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                  <span className="text-sm text-dark flex-1">{outcome}</span>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <span className="block text-sm text-dark">{outcome}</span>
+                    <input
+                      type="text"
+                      lang="am"
+                      value={learningOutcomesAm[i] || ''}
+                      onChange={(e) =>
+                        setLearningOutcomesAm((prev) => {
+                          const next = learningOutcomes.map((_, idx) => prev[idx] || '');
+                          next[i] = e.target.value;
+                          return next;
+                        })
+                      }
+                      placeholder="አማርኛ (optional)"
+                      className="w-full px-2 py-1 border border-dashed border-gray-300 bg-white/70 rounded text-sm font-ethiopic focus:border-primary outline-none"
+                    />
+                  </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      setLearningOutcomes((prev) => prev.filter((_, idx) => idx !== i))
-                    }
+                    onClick={() => {
+                      setLearningOutcomes((prev) => prev.filter((_, idx) => idx !== i));
+                      setLearningOutcomesAm((prev) => prev.filter((_, idx) => idx !== i));
+                    }}
                     className="text-xs text-red-500 hover:text-red-700 shrink-0"
                   >
                     Remove

@@ -26,6 +26,8 @@ import math
 from frappe import _
 from frappe.utils import nowdate, now_datetime, cint, flt, getdate, today
 
+from lms.lms.content_i18n import am_fields
+
 
 # ---------------------------------------------------------------------------
 # Internal helper utilities
@@ -355,13 +357,14 @@ def _quiz_questions(quiz, with_correct=False):
     rows = frappe.db.get_all(
         "LMS Quiz Question", filters={"parent": quiz},
         fields=["name", "question", "marks", "idx"], order_by="idx asc")
+    am_cols = am_fields("LMS Question")
     out = []
     for r in rows:
         lq = frappe.db.get_value(
             "LMS Question", r.question,
             ["question", "multiple",
              "option_1", "is_correct_1", "option_2", "is_correct_2",
-             "option_3", "is_correct_3", "option_4", "is_correct_4"],
+             "option_3", "is_correct_3", "option_4", "is_correct_4"] + am_cols,
             as_dict=True)
         if not lq:
             continue
@@ -371,13 +374,17 @@ def _quiz_questions(quiz, with_correct=False):
             text = lq.get("option_%d" % i)
             if text is None or str(text).strip() == "":
                 continue
-            o = {"name": str(i), "option": text, "idx": i}
+            # ``option`` (English) stays the answer value the client submits;
+            # ``option_am`` is display-only, so grading never depends on it.
+            o = {"name": str(i), "option": text, "idx": i,
+                 "option_am": lq.get("option_%d_am" % i)}
             if with_correct:
                 o["is_correct"] = cint(lq.get("is_correct_%d" % i))
             options.append(o)
         out.append({
             "name": r.name,
             "question": lq.get("question"),
+            "question_am": lq.get("question_am"),
             "type": "MultipleChoice" if is_multi else "SingleChoice",
             "question_type": "Multiple Choice" if is_multi else "Single Choice",
             "marks": flt(r.marks) or 1,
@@ -427,7 +434,8 @@ def get_quiz(quiz):
     qf = frappe.db.get_value("LMS Quiz", quiz,
         ["name", "title", "max_attempts", "passing_percentage",
          "show_answers", "show_submission_history", "course",
-         "enable_negative_marking", "marks_to_cut", "duration"], as_dict=True)
+         "enable_negative_marking", "marks_to_cut", "duration"]
+        + am_fields("LMS Quiz"), as_dict=True)
     if not qf:
         frappe.throw(_("Quiz not found"), frappe.DoesNotExistError)
     quiz_course = qf.course or _course_for_quiz(quiz)
@@ -438,7 +446,7 @@ def get_quiz(quiz):
 
     questions = _quiz_questions(quiz, with_correct=False)
 
-    return {"name": qf.name, "title": qf.title,
+    return {"name": qf.name, "title": qf.title, "title_am": qf.get("title_am"),
             "max_attempts": cint(qf.max_attempts) or 0,
             "passing_percentage": flt(qf.passing_percentage) or 70,
             "show_answers": cint(qf.show_answers),
@@ -472,7 +480,10 @@ def get_quiz_questions(quiz):
         frappe.throw(_("Quiz not found"), frappe.DoesNotExistError)
 
     questions = _quiz_questions(quiz, with_correct=True)
-    return {"quiz": quiz, "questions": questions}
+    title_am = None
+    if am_fields("LMS Quiz"):
+        title_am = frappe.db.get_value("LMS Quiz", quiz, "title_am")
+    return {"quiz": quiz, "title_am": title_am, "questions": questions}
 
 
 # ---------------------------------------------------------------------------
@@ -1000,7 +1011,8 @@ def check_and_generate_certificate(course, member=None):
 
 @frappe.whitelist()
 def add_quiz_question(quiz, question, question_type="SingleChoice", options=None,
-                      correct_option=None, correct_options=None, marks=1, negative_marks=0):
+                      correct_option=None, correct_options=None, marks=1, negative_marks=0,
+                      question_am=None):
     """
     Admin endpoint: add a new question (with options) to a quiz.
 
@@ -1048,6 +1060,7 @@ def add_quiz_question(quiz, question, question_type="SingleChoice", options=None
 
     # Normalise both supported option shapes into a list of option texts + a
     # set of correct texts.
+    opt_am = []
     if options and isinstance(options[0], dict):
         opt_texts, cor = [], set()
         for o in options:
@@ -1055,6 +1068,7 @@ def add_quiz_question(quiz, question, question_type="SingleChoice", options=None
             if not t:
                 continue
             opt_texts.append(t)
+            opt_am.append(str(o.get("option_am") or "").strip() or None)
             if o.get("is_correct"):
                 cor.add(t)
     else:
@@ -1088,6 +1102,7 @@ def add_quiz_question(quiz, question, question_type="SingleChoice", options=None
     for oi, ot in enumerate(options, 1):
         payload["option_%d" % oi] = ot
         payload["is_correct_%d" % oi] = 1 if ot in cor else 0
+    payload.update(_question_am_values(question_am, opt_am))
     qd = frappe.get_doc(payload)
     try:
         qd.insert(ignore_permissions=True)
@@ -1126,7 +1141,7 @@ def add_quiz_question(quiz, question, question_type="SingleChoice", options=None
 
 @frappe.whitelist()
 def update_quiz_question(question_name, question, question_type="SingleChoice",
-                         options=None, marks=1, negative_marks=0):
+                         options=None, marks=1, negative_marks=0, question_am=None):
     """Admin endpoint: update a quiz question and its answer options."""
     _require_admin()
     if not question_name or not frappe.db.exists("LMS Quiz Question", question_name):
@@ -1142,7 +1157,7 @@ def update_quiz_question(question_name, question, question_type="SingleChoice",
     if not options or not isinstance(options, list):
         frappe.throw(_("options must be a non-empty list"))
 
-    opt_texts, correct = [], set()
+    opt_texts, correct, opt_am = [], set(), []
     for option in options:
         if not isinstance(option, dict):
             frappe.throw(_("Each option must include option and is_correct values"))
@@ -1150,6 +1165,7 @@ def update_quiz_question(question_name, question, question_type="SingleChoice",
         if not text:
             continue
         opt_texts.append(text)
+        opt_am.append(str(option.get("option_am") or "").strip() or None)
         if option.get("is_correct"):
             correct.add(text)
 
@@ -1174,6 +1190,7 @@ def update_quiz_question(question_name, question, question_type="SingleChoice",
         text = opt_texts[index - 1] if index <= len(opt_texts) else None
         values["option_%d" % index] = text
         values["is_correct_%d" % index] = 1 if text in correct else 0
+    values.update(_question_am_values(question_am, opt_am))
 
     frappe.db.set_value("LMS Question", linked_question, values)
     frappe.db.set_value("LMS Quiz Question", question_name, "marks", flt(marks) or 1)
@@ -1225,6 +1242,23 @@ def delete_quiz_question(question_name):
             "quiz": quiz, "remaining_questions": len(rem)}
 
 
+def _question_am_values(question_am, opt_am):
+    """Map optional Amharic question/option text onto LMS Question columns.
+
+    ``opt_am`` is aligned with the English options that were kept. Columns
+    that don't exist on this site (setup not yet run) are silently skipped.
+    """
+    cols = set(am_fields("LMS Question"))
+    values = {}
+    if "question_am" in cols and question_am is not None:
+        values["question_am"] = str(question_am).strip() or None
+    for index in (1, 2, 3, 4):
+        col = "option_%d_am" % index
+        if col in cols:
+            values[col] = opt_am[index - 1] if index <= len(opt_am) else None
+    return values
+
+
 def _recompute_quiz_marks(quiz):
     """Keep LMS Quiz.total_marks in sync with the sum of its question marks
     (the field is mandatory and used for display)."""
@@ -1248,7 +1282,7 @@ def _recompute_quiz_marks(quiz):
 @frappe.whitelist()
 def create_quiz(title, course=None, lesson=None, passing_percentage=70,
                 max_attempts=3, duration=0, negative_marking=0, marks_to_cut=0,
-                show_answers=1, show_submission_history=1):
+                show_answers=1, show_submission_history=1, title_am=None):
     """Admin endpoint: create an LMS Quiz with the correct schema."""
     _require_admin()
     if not title:
@@ -1273,6 +1307,8 @@ def create_quiz(title, course=None, lesson=None, passing_percentage=70,
         doc.course = course_name
     if lesson_name:
         doc.lesson = lesson_name
+    if title_am and am_fields("LMS Quiz"):
+        doc.title_am = str(title_am).strip()
     doc.insert(ignore_permissions=True)
 
     # `course` is a read-only field fetched from `lesson.course` in LMS Quiz.
@@ -1301,7 +1337,7 @@ def create_quiz(title, course=None, lesson=None, passing_percentage=70,
 def update_quiz(quiz, title=None, course=None, lesson=None,
                 passing_percentage=None, max_attempts=None, duration=None,
                 negative_marking=None, marks_to_cut=None,
-                show_answers=None, show_submission_history=None):
+                show_answers=None, show_submission_history=None, title_am=None):
     """Admin endpoint: update an existing LMS Quiz (correct schema)."""
     _require_admin()
     if not quiz or not frappe.db.exists("LMS Quiz", quiz):
@@ -1310,6 +1346,8 @@ def update_quiz(quiz, title=None, course=None, lesson=None,
     vals = {}
     if title is not None:
         vals["title"] = title
+    if title_am is not None and am_fields("LMS Quiz"):
+        vals["title_am"] = str(title_am).strip() or None
     if passing_percentage is not None:
         vals["passing_percentage"] = cint(passing_percentage) or 70
     if max_attempts is not None:

@@ -1,3 +1,5 @@
+import { useContentLang } from '@/lib/contentLanguage';
+import { loc } from '@/lib/localize';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -11,6 +13,7 @@ interface HeroBannerCarouselProps {
 
 export default function HeroBannerCarousel({ courses }: HeroBannerCarouselProps) {
   const { t } = useTranslation(['common', 'pages']);
+  const lang = useContentLang();
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -54,7 +57,7 @@ export default function HeroBannerCarousel({ courses }: HeroBannerCarouselProps)
           {/* Background image */}
           <img
             src={getCourseImageUrl(course)}
-            alt={course.title}
+            alt={loc(course, 'title', lang)}
             className="absolute inset-0 w-full h-full object-cover"
           />
 
@@ -64,10 +67,10 @@ export default function HeroBannerCarousel({ courses }: HeroBannerCarouselProps)
           {/* Content */}
           <div className="relative z-10 h-full flex flex-col justify-center px-8 md:px-16 max-w-2xl">
             <h2 className="font-heading text-4xl md:text-5xl text-white font-bold leading-tight mb-4">
-              {course.title}
+              {loc(course, 'title', lang)}
             </h2>
             <p className="text-white/80 text-base md:text-lg mb-6 line-clamp-3">
-              {course.short_introduction || course.description}
+              {loc(course, 'short_introduction', lang) || loc(course, 'description', lang)}
             </p>
             <Link
               to={`/courses/${course.name}`}

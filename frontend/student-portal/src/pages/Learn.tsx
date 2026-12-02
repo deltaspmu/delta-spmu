@@ -1,3 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import InstructionLanguageToggle from '@/components/InstructionLanguageToggle';
+import { useContentLang } from '@/lib/contentLanguage';
+import { hasAmharic, loc } from '@/lib/localize';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -86,6 +90,7 @@ function CourseSidebar({
   onSelectLesson,
   accessibleLessons,
 }: SidebarProps) {
+  const lang = useContentLang();
   const totalLessons = progress?.total_lessons ?? 0;
   const completedCount = progress?.completed_lessons?.length ?? 0;
 
@@ -174,7 +179,7 @@ function CourseSidebar({
                       Chapter {chapter.chapter_number}
                     </span>
                     <h4 className="font-medium text-dark text-sm truncate">
-                      {chapter.title}
+                      {loc(chapter, 'title', lang)}
                     </h4>
                   </div>
                 </div>
@@ -233,7 +238,7 @@ function CourseSidebar({
                               isCurrent ? 'text-primary font-medium' : 'text-dark'
                             )}
                           >
-                            {lesson.title}
+                            {loc(lesson, 'title', lang)}
                           </p>
                         </div>
 
@@ -292,6 +297,8 @@ export default function Learn() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { t } = useTranslation('pages');
+  const lang = useContentLang();
 
   const [hasAutoCompleted, setHasAutoCompleted] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -355,6 +362,7 @@ export default function Learn() {
     const list: {
       name: string;
       title: string;
+      title_am?: string | null;
       chapterNum: number;
       lessonNum: number;
       youtube: string | null;
@@ -367,6 +375,7 @@ export default function Learn() {
         list.push({
           name: l.name,
           title: l.title,
+          title_am: l.title_am,
           chapterNum: ch.chapter_number,
           lessonNum: l.lesson_number,
           youtube: l.youtube,
@@ -516,7 +525,11 @@ export default function Learn() {
       ? parseVimeoVideo(lessonDetail.youtube)
       : null;
 
-  const lessonContent = lessonDetail?.content || currentLesson?.content || '';
+  // Amharic body when the language of instruction is Amharic and a
+  // translation exists; otherwise English (content_am is access-gated
+  // server-side exactly like content).
+  const lessonContent =
+    (lessonDetail ? loc(lessonDetail, 'content', lang) : '') || currentLesson?.content || '';
 
   // A lesson paired with a quiz is only completed by passing that quiz (the
   // backend marks it complete on a passing submission). For these lessons we
@@ -610,7 +623,7 @@ export default function Learn() {
             to={`/course/${courseId}`}
             className="px-5 py-2.5 bg-dark text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
           >
-            Back to Course
+            {t('learn.back_to_course')}
           </Link>
         </div>
       </div>
@@ -633,7 +646,7 @@ export default function Learn() {
             to={learnCoursePath(courseId!)}
             className="px-5 py-2.5 bg-dark text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
           >
-            Back to Course
+            {t('learn.back_to_course')}
           </Link>
         </div>
       </div>
@@ -673,13 +686,18 @@ export default function Learn() {
                 className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-dark transition-colors flex-shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span className="hidden sm:inline">Back to Course</span>
+                <span className="hidden sm:inline">{t('learn.back_to_course')}</span>
               </Link>
               <div className="h-5 w-px bg-gray-200 flex-shrink-0" />
               <h1 className="font-heading font-semibold text-dark text-sm sm:text-base truncate">
-                {course.title}
+                {loc(course, 'title', lang)}
               </h1>
             </div>
+
+            {/* Language of instruction (only when this course has Amharic) */}
+            {hasAmharic(course) && (
+              <InstructionLanguageToggle variant="compact" className="hidden md:flex flex-shrink-0 ml-3" />
+            )}
 
             {/* Mobile sidebar toggle */}
             <button
@@ -757,7 +775,7 @@ export default function Learn() {
             {currentLesson && (
               <div>
                 <h2 className="font-heading text-xl sm:text-2xl font-bold text-dark">
-                  {currentLesson.title}
+                  {loc(currentLesson, 'title', lang)}
                 </h2>
                 {currentLesson.duration > 0 && (
                   <div className="flex items-center gap-1.5 mt-1 text-sm text-gray-400">

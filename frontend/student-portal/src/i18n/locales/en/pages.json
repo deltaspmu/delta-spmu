@@ -140,7 +140,11 @@
     "submit_review": "Submit Review",
     "no_reviews": "No reviews yet. Be the first to review!",
     "access_expires": "Access expires in {{days}} days",
-    "access_expired": "Your access to this course has expired."
+    "access_expired": "Your access to this course has expired.",
+    "chapter_n": "Chapter {{n}}",
+    "lessons_count": "{{count}} lessons",
+    "no_description": "No description available for this course yet.",
+    "curriculum_soon": "Curriculum details will be available soon."
   },
   "learn": {
     "lesson_complete": "Lesson Complete",
@@ -152,7 +156,8 @@
     "course_complete_message": "Congratulations! You've completed all lessons.",
     "view_certificate": "View Your Certificate",
     "locked_lesson": "Complete the previous lesson to unlock this one.",
-    "video_progress": "Video Progress"
+    "video_progress": "Video Progress",
+    "back_to_course": "Back to Course"
   },
   "quiz": {
     "title": "Quiz",
@@ -167,7 +172,8 @@
     "passing_score": "Passing Score: {{score}}%",
     "attempts_remaining": "Attempts remaining: {{count}}",
     "no_attempts": "No attempts remaining.",
-    "retry_quiz": "Retry Quiz"
+    "retry_quiz": "Retry Quiz",
+    "correct_label": "Correct:"
   },
   "profile": {
     "title": "Profile",

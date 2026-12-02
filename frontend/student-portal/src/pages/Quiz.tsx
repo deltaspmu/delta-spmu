@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { useContentLang } from '@/lib/contentLanguage';
+import { loc } from '@/lib/localize';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -266,6 +269,8 @@ function QuizSkeleton() {
 // ---------------------------------------------------------------------------
 
 export default function Quiz() {
+  const lang = useContentLang();
+  const { t } = useTranslation('pages');
   const { quizId } = useParams<{ quizId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -494,7 +499,7 @@ export default function Quiz() {
                 Passing Score: <span className="font-semibold text-dark">{quiz.passing_percentage}%</span>
               </p>
               <p className="text-sm text-gray-600">
-                Correct: <span className="font-semibold text-green-600">{result.correct_count}</span> / {result.total_questions}
+                {t('quiz.correct_label')} <span className="font-semibold text-green-600">{result.correct_count}</span> / {result.total_questions}
               </p>
               {maxAttempts > 0 && (
                 <p className="text-sm text-gray-600">
@@ -572,7 +577,7 @@ export default function Quiz() {
               Back to Lesson
             </button>
             <h1 className="font-heading text-xl sm:text-2xl font-bold text-dark truncate">
-              {quiz.title}
+              {loc(quiz, 'title', lang)}
             </h1>
             {quiz.max_attempts > 0 && (
               <p className="text-sm text-gray-500 mt-1">
@@ -632,7 +637,7 @@ export default function Quiz() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-base sm:text-lg font-medium text-dark leading-relaxed">
-                  {question.question}
+                  {loc(question, 'question', lang)}
                 </p>
                 <p className="text-xs text-gray-400 mt-1.5">
                   {question.question_type === 'Multiple Choice'
@@ -658,7 +663,9 @@ export default function Quiz() {
                 return (
                   <OptionCard
                     key={`${question.name}-${idx}`}
-                    option={opt.option}
+                    // Display the Amharic text when available, but always
+                    // submit the English option — grading matches on it.
+                    option={loc(opt, 'option', lang)}
                     selected={isSelected}
                     type={question.question_type}
                     onToggle={() =>

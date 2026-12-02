@@ -36,6 +36,7 @@ from frappe.utils import (
     validate_email_address,
 )
 from lms.lms.branding import PRIMARY_COLOR, SECONDARY_COLOR, SITE_NAME
+from lms.lms.content_i18n import am_fields, attach_category_am, fill_am
 from lms.lms.curriculum import reindex_course_chapters
 from lms.lms.platform_settings import DEFAULT_CURRENCY
 
@@ -540,11 +541,13 @@ def get_categories(doctype=None, filters=None):
             limit_page_length=0,
         )
 
+        fill_am(rows, "LMS Category")
         categories = []
         for r in rows:
             cat = {
                 "name": r["name"],
                 "category": r.get("category") or r["name"],
+                "category_am": r.get("category_am"),
                 "title": r.get("category") or r["name"],
                 "image": None,
                 "description": None,
@@ -566,8 +569,12 @@ def get_categories(doctype=None, filters=None):
 
 
 @frappe.whitelist()
-def admin_rename_category(category=None, new_category=None):
-    """Rename an LMS category and update every linked course."""
+def admin_rename_category(category=None, new_category=None, category_am=None):
+    """Rename an LMS category and update every linked course.
+
+    ``category_am`` (optional) updates the Amharic label; pass an empty
+    string to clear it, or omit it to leave it unchanged.
+    """
     _require_login()
     user = _get_current_user()
     if not (_has_role(user, "System Manager") or _has_role(user, "LMS Manager")):
@@ -584,7 +591,16 @@ def admin_rename_category(category=None, new_category=None):
         frappe.throw(_("Category name cannot exceed 140 characters."))
     if not frappe.db.exists("LMS Category", category):
         frappe.throw(_("Category {0} does not exist.").format(category))
+    def _save_am(name):
+        if category_am is not None and am_fields("LMS Category"):
+            frappe.db.set_value(
+                "LMS Category", name, "category_am",
+                cstr(category_am).strip()[:140] or None,
+                update_modified=False,
+            )
+
     if category == new_category:
+        _save_am(category)
         return {"name": category, "category": category}
     if frappe.db.exists("LMS Category", new_category):
         frappe.throw(_("Category {0} already exists.").format(new_category))
@@ -607,6 +623,7 @@ def admin_rename_category(category=None, new_category=None):
         new_category,
         update_modified=False,
     )
+    _save_am(new_category)
     return {"name": new_category, "category": new_category}
 
 
@@ -886,6 +903,8 @@ def get_courses(filters=None, limit=20, offset=0, order_by=None):
                 "title": ("like", f"%{search}%"),
                 "short_introduction": ("like", f"%{search}%"),
             }
+            for _f in am_fields("LMS Course", ("title_am", "short_introduction_am")):
+                or_filters[_f] = ("like", f"%{search}%")
 
         # Order by — map our public sort keys to real LMS Course columns
         allowed_orders = {
@@ -1048,6 +1067,9 @@ def get_courses(filters=None, limit=20, offset=0, order_by=None):
                 round(base_price / (1 - pct / 100.0), 2) if pct else base_price
             )
 
+        fill_am(courses, "LMS Course", only=("title_am", "short_introduction_am"))
+        attach_category_am(courses)
+
         return {
             "courses": courses,
             "total": total,
@@ -1129,6 +1151,9 @@ def get_course_detail(course_name=None):
                 frappe.PermissionError,
             )
 
+        fill_am([course], "LMS Course")
+        attach_category_am([course])
+
         # Frontend aliases for renamed fields
         course["avg_rating"] = course.get("rating") or 0
         course["enrollment_count"] = course.get("enrollments") or 0
@@ -1166,7 +1191,7 @@ def get_course_detail(course_name=None):
         chapters = frappe.get_all(
             "Course Chapter",
             filters={"course": course_name},
-            fields=["name", "title", "idx"],
+            fields=["name", "title", "idx"] + am_fields("Course Chapter"),
             order_by="idx asc",
             limit_page_length=0,
         )
@@ -1183,6 +1208,7 @@ def get_course_detail(course_name=None):
             ]
             if frappe.db.has_column("Course Lesson", "duration"):
                 _lesson_fields.append("duration")
+            _lesson_fields += am_fields("Course Lesson", ("title_am",))
             lessons = frappe.get_all(
                 "Course Lesson",
                 filters={"chapter": chapter["name"]},
@@ -1314,7 +1340,7 @@ def get_course_chapters(course_name=None):
         chapters = frappe.get_all(
             "Course Chapter",
             filters={"course": course_name},
-            fields=["name", "title", "idx"],
+            fields=["name", "title", "idx"] + am_fields("Course Chapter"),
             order_by="idx asc",
             limit_page_length=0,
         )
@@ -1324,8 +1350,10 @@ def get_course_chapters(course_name=None):
         # via get_lesson_details (which applies preview gating), so the outline
         # stays lean and never leaks non-preview lesson content here.
         _lesson_fields = ["name", "title", "idx", "include_in_preview", "youtube", "quiz_id"]
+        _lesson_fields += am_fields("Course Lesson", ("title_am",))
         if "System Manager" in frappe.get_roles(frappe.session.user):
             _lesson_fields.append("content")
+            _lesson_fields += am_fields("Course Lesson", ("content_am",))
 
         for chapter in chapters:
             lessons = frappe.get_all(
@@ -1426,7 +1454,9 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
             "include_in_preview",
             "creation",
             "modified",
-        ]
+        ] + am_fields("Course Lesson")
+        _chapter_fields = ["name", "title", "idx"] + am_fields("Course Chapter")
+        _nav_fields = ["name", "title"] + am_fields("Course Lesson", ("title_am",))
 
         if lesson:
             # Unambiguous path: resolve the chapter from the lesson itself.
@@ -1439,7 +1469,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
             chapter = frappe.db.get_value(
                 "Course Chapter",
                 lesson.get("chapter") if lesson else None,
-                ["name", "title", "idx", "course"],
+                _chapter_fields + ["course"],
                 as_dict=True,
             ) if lesson else None
             if not lesson or not chapter or chapter.get("course") != course:
@@ -1460,7 +1490,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
             chapter = frappe.db.get_value(
                 "Course Chapter",
                 {"course": course, "idx": chapter_number},
-                ["name", "title", "idx"],
+                _chapter_fields,
                 as_dict=True,
             )
             if not chapter:
@@ -1507,6 +1537,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
         if not has_access:
             # Strip content for unauthorized access
             lesson["content"] = None
+            lesson["content_am"] = None
             lesson["video_link"] = None
             lesson["youtube_video_id"] = None
             lesson["quiz_id"] = None
@@ -1516,6 +1547,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
 
         # Navigation: previous and next lessons
         lesson["chapter_title"] = chapter.get("title", "")
+        lesson["chapter_title_am"] = chapter.get("title_am")
         lesson["chapter_number"] = chapter_number
         lesson["course"] = course
 
@@ -1524,13 +1556,14 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
             prev = frappe.db.get_value(
                 "Course Lesson",
                 {"chapter": chapter["name"], "idx": lesson_number - 1},
-                ["name", "title"],
+                _nav_fields,
                 as_dict=True,
             )
             lesson["prev_lesson"] = {
                 "chapter_number": chapter_number,
                 "lesson_number": lesson_number - 1,
                 "title": prev.get("title") if prev else None,
+                "title_am": prev.get("title_am") if prev else None,
             }
         else:
             # Check previous chapter's last lesson
@@ -1557,6 +1590,10 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
                         "chapter_number": chapter_number - 1,
                         "lesson_number": last_lesson_in_prev[0]["idx"],
                         "title": last_lesson_in_prev[0]["title"],
+                        "title_am": (fill_am(
+                            [{"name": last_lesson_in_prev[0]["name"]}],
+                            "Course Lesson", only=("title_am",),
+                        )[0].get("title_am")),
                     }
                 else:
                     lesson["prev_lesson"] = None
@@ -1567,7 +1604,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
         next_lesson = frappe.db.get_value(
             "Course Lesson",
             {"chapter": chapter["name"], "idx": lesson_number + 1},
-            ["name", "title"],
+            _nav_fields,
             as_dict=True,
         )
         if next_lesson:
@@ -1575,6 +1612,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
                 "chapter_number": chapter_number,
                 "lesson_number": lesson_number + 1,
                 "title": next_lesson.get("title"),
+                "title_am": next_lesson.get("title_am"),
             }
         else:
             # Check next chapter's first lesson
@@ -1588,7 +1626,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
                 first_lesson_in_next = frappe.db.get_value(
                     "Course Lesson",
                     {"chapter": next_chapter["name"], "idx": 1},
-                    ["name", "title"],
+                    _nav_fields,
                     as_dict=True,
                 )
                 if first_lesson_in_next:
@@ -1596,6 +1634,7 @@ def get_lesson_details(course=None, chapter_number=None, lesson_number=None, les
                         "chapter_number": chapter_number + 1,
                         "lesson_number": 1,
                         "title": first_lesson_in_next.get("title"),
+                        "title_am": first_lesson_in_next.get("title_am"),
                     }
                 else:
                     lesson["next_lesson"] = None
@@ -2115,12 +2154,13 @@ def get_enrolled_courses():
                     "image",
                     "lessons",
                     "category",
-                ],
+                ] + am_fields("LMS Course", ("title_am", "short_introduction_am")),
                 as_dict=True,
             )
 
             if not course_data:
                 continue
+            attach_category_am([course_data])
 
             # Frontend aliases
             course_data["lesson_count"] = course_data.get("lessons") or 0

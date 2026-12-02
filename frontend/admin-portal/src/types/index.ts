@@ -26,6 +26,11 @@ export interface Course {
   title: string;
   description: string;
   short_introduction: string;
+  // Optional Amharic translations (empty → students see English)
+  title_am?: string | null;
+  short_introduction_am?: string | null;
+  description_am?: string | null;
+  learning_outcomes_am?: string | null;
   image: string | null;
   course_price: number;
   currency: string;
@@ -67,6 +72,7 @@ export interface CourseBundle {
 export interface Chapter {
   name: string;
   title: string;
+  title_am?: string | null;
   description: string;
   course: string;
   chapter_number: number;
@@ -77,6 +83,8 @@ export interface Lesson {
   name: string;
   title: string;
   content: string;
+  title_am?: string | null;
+  content_am?: string | null;
   chapter: string;
   course?: string;
   lesson_number: number;
@@ -91,6 +99,7 @@ export interface Lesson {
 export interface Quiz {
   name: string;
   title: string;
+  title_am?: string | null;
   course: string;
   lesson?: string;
   max_attempts: number;
@@ -106,6 +115,7 @@ export interface Quiz {
 export interface QuizQuestion {
   name: string;
   question: string;
+  question_am?: string | null;
   question_type: 'Single Choice' | 'Multiple Choice';
   options: QuizOption[];
   marks: number;
@@ -114,6 +124,7 @@ export interface QuizQuestion {
 
 export interface QuizOption {
   option: string;
+  option_am?: string | null;
   is_correct?: boolean;
 }
 
@@ -286,6 +297,7 @@ export interface Review {
 export interface Category {
   name: string;
   category: string;
+  category_am?: string | null;
   title?: string;
   description: string | null;
   image: string | null;
