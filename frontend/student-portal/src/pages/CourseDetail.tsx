@@ -468,7 +468,7 @@ export default function CourseDetail() {
     ctaLabel = 'Coming Soon';
     ctaDisabled = true;
   } else if (!isAuthenticated) {
-    ctaLabel = 'Log In to Enroll';
+    ctaLabel = 'Log in to Register';
     ctaAction = () => navigate('/login');
   } else {
     ctaLabel = `Buy Now \u2014 ${formatPrice(priceInfo.final_price, priceInfo.currency)}`;
@@ -541,7 +541,7 @@ export default function CourseDetail() {
               <span className="text-gray-300">|</span>
               <div className="flex items-center gap-1.5">
                 <Users className="w-4 h-4" />
-                <span>{course.enrollment_count || 0} enrolled</span>
+                <span>{course.enrollment_count || 0} registered</span>
               </div>
               <span className="text-gray-300">|</span>
               <div className="flex items-center gap-1.5">

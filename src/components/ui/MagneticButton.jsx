@@ -44,7 +44,7 @@ export default function MagneticButton({
 }
 
 /* ── Pre-styled example button ── */
-export function MagneticCTA({ children = "Enroll Now", ...props }) {
+export function MagneticCTA({ children = "Register Now", ...props }) {
   return (
     <MagneticButton strength={0.4} className="inline-block" {...props}>
       <button

@@ -92,7 +92,7 @@ export default function FooterCTA() {
               data-cta="footer-apply"
               className="group mt-10 inline-flex items-center gap-3 bg-nude px-10 py-4 font-body text-[13px] font-semibold uppercase tracking-wide text-white transition-all duration-300 hover:bg-terracotta-dark hover:shadow-[0_20px_60px_rgba(192,112,60,0.3)]"
             >
-              Apply for Enrollment
+              Register Now
               <svg
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                 fill="none"
@@ -148,12 +148,12 @@ export default function FooterCTA() {
                     </li>
                     <li>
                       <a href={config.signupUrl} data-cta="footer-signup" className="font-body text-[13px] text-white/30 transition-colors hover:text-nude">
-                        Create Account
+                        Register
                       </a>
                     </li>
                     <li>
                       <a href={config.loginUrl} data-cta="footer-signin" className="font-body text-[13px] text-white/30 transition-colors hover:text-nude">
-                        Student Login
+                        Log in
                       </a>
                     </li>
                   </>

@@ -236,7 +236,7 @@ export default function MyCourses() {
                   )
                 : t(
                     'pages:myCourses.noEnrollments',
-                    'Start learning by enrolling in a course.'
+                    'Start learning by registering for a course.'
                   )}
             </p>
             <Link

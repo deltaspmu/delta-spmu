@@ -48,14 +48,14 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome back, {{name}}!",
-    "enrolled_courses": "Enrolled Courses",
+    "enrolled_courses": "Registered Courses",
     "completed_courses": "Completed",
     "certificates_earned": "Certificates",
     "hours_learned": "Hours Learned",
     "continue_learning": "Continue Learning",
     "recommendations": "Recommended for You",
-    "no_courses": "You haven't enrolled in any courses yet.",
-    "all_courses_completed": "You've completed all your enrolled courses.",
+    "no_courses": "You haven't registered for any courses yet.",
+    "all_courses_completed": "You've completed all your registered courses.",
     "view_completed_courses": "View Completed Courses",
     "explore_courses": "Explore Courses"
   },

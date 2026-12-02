@@ -72,7 +72,7 @@ export default function FeaturedCoursesRow({ title, courses, seeAllLink }: Featu
           {courses.map((course) => (
             <Link
               key={course.name}
-              to={`/courses/${course.name}`}
+              to={`/course/${course.name}`}
               className="snap-start shrink-0 w-[280px] rounded-xl overflow-hidden border border-gray-100 bg-white shadow-sm hover:shadow-md transition-shadow"
             >
               <img
