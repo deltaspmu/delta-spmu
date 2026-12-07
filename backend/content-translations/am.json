@@ -79,9 +79,9 @@
    "course": "professional-certificate-in-nano-brows-artistry",
    "field": "title_am",
    "source_field": "title",
-   "source_hash": "cef6db5b9d62b63d",
-   "source": "Professional Certificate in Nano Brows Artistry",
-   "translation": "የናኖ ብራውስ ጥበብ ሙያዊ ሰርተፊኬት"
+   "source_hash": "5e99dcff15c6a7ca",
+   "source": "Professional Certificate in Nano Combo Brows Artistry",
+   "translation": "የናኖ ኮምቦ ብራውስ ጥበብ ሙያዊ ሰርተፊኬት"
   },
   {
    "doctype": "LMS Course",
@@ -119,9 +119,9 @@
    "course": "professional-certificate-in-lip-blush-lip-neutralization",
    "field": "short_introduction_am",
    "source_field": "short_introduction",
-   "source_hash": "77655c23f9834456",
-   "source": "Coming soon — enhance natural lip colour and shape with lip blush, and correct dark or cool lips with lip neutralization.",
-   "translation": "በቅርቡ የሚጀመር — የተፈጥሮ የከንፈር ቀለምንና ቅርጽን በሊፕ ብላሽ ያሳምሩ፤ ጥቁር ወይም ቀዝቃዛ ቃና ያላቸውን ከንፈሮች በከንፈር ቀለም ማስተካከያ (Lip Neutralization) ያስተካክሉ።"
+   "source_hash": "f2385efd167cc23d",
+   "source": "enhance natural lip color and shape with lip blush, and correct dark or cool lips with lip neutralization.",
+   "translation": "የተፈጥሮ የከንፈር ቀለምንና ቅርጽን በሊፕ ብላሽ ያሳምሩ፤ ጥቁር ወይም ቀዝቃዛ ቃና ያላቸውን ከንፈሮች በከንፈር ቀለም ማስተካከያ (Lip Neutralization) ያስተካክሉ።"
   },
   {
    "doctype": "LMS Course",
@@ -129,9 +129,9 @@
    "course": "professional-certificate-in-lip-blush-lip-neutralization",
    "field": "description_am",
    "source_field": "description",
-   "source_hash": "1b97dab22afd18f4",
-   "source": "<p><strong>Professional Certificate in Lip Blush &amp; Lip Neutralization</strong> is coming soon to Delta SPMU Academy.</p>\n<p>This certificate covers soft lip blush colour, lip mapping, and the neutralization techniques used to correct dark, cool, or hyperpigmented lips. The full curriculum and training videos are in production.</p>\n<p>The outline below is a preview and will be expanded before the course goes live.</p>",
-   "translation": "<p><strong>የሊፕ ብላሽ እና የከንፈር ቀለም ማስተካከያ (Lip Neutralization) ሙያዊ ሰርተፊኬት</strong> በቅርቡ በዴልታ SPMU አካዳሚ ይጀመራል።</p>\n<p>ይህ ሰርተፊኬት ለስላሳ የሊፕ ብላሽ ቀለምን፣ የከንፈር ካርታ አወጣጥን (lip mapping) እና ጥቁር፣ ቀዝቃዛ ቃና ያላቸውን ወይም ከመጠን በላይ ቀለም የበዛባቸውን (hyperpigmented) ከንፈሮች ለማስተካከል የሚያገለግሉ የቀለም ማስተካከያ ቴክኒኮችን ይሸፍናል። ሙሉ ሥርዓተ ትምህርቱና የሥልጠና ቪዲዮዎቹ በዝግጅት ላይ ናቸው።</p>\n<p>ከዚህ በታች ያለው ዝርዝር ቅድመ-እይታ ሲሆን ኮርሱ ከመጀመሩ በፊት ይስፋፋል።</p>"
+   "source_hash": "2725965310dc8e4c",
+   "source": "<p><strong>Professional Certificate in Lip Blush &amp; Lip Neutralization</strong> </p><p>This certificate covers soft lip blush color, lip mapping, and the neutralization techniques used to correct dark, cool, or hyperpigmented lips. The full curriculum and training videos are in production.</p><p>The outline below is a preview and will be expanded before the course goes live.</p>",
+   "translation": "<p><strong>የሊፕ ብላሽ እና የከንፈር ቀለም ማስተካከያ (Lip Neutralization) ሙያዊ ሰርተፊኬት</strong> </p><p>ይህ ሰርተፊኬት ለስላሳ የሊፕ ብላሽ ቀለምን፣ የከንፈር ካርታ አወጣጥን (lip mapping) እና ጥቁር፣ ቀዝቃዛ ቃና ያላቸውን ወይም ከመጠን በላይ ቀለም የበዛባቸውን (hyperpigmented) ከንፈሮች ለማስተካከል የሚያገለግሉ የቀለም ማስተካከያ ቴክኒኮችን ይሸፍናል። ሙሉ ሥርዓተ ትምህርቱና የሥልጠና ቪዲዮዎቹ በዝግጅት ላይ ናቸው።</p><p>ከዚህ በታች ያለው ዝርዝር ቅድመ-እይታ ሲሆን ኮርሱ ከመጀመሩ በፊት ይስፋፋል።</p>"
   },
   {
    "doctype": "LMS Course",
@@ -159,9 +159,9 @@
    "course": "professional-certificate-in-bridal-makeup-artistry",
    "field": "description_am",
    "source_field": "description",
-   "source_hash": "81651f59a6359dc8",
-   "source": "<p><strong>Professional Bridal Makeup</strong> trains you to deliver <em>elegant</em>, long-lasting, camera-ready bridal looks across all skin tones, face shapes, bridal cultures, and lighting conditions while providing a luxury client experience.</p><p>By the end of this course you will:</p><p></p><ul><li><p>* Prepare any skin type for a flawless, long-wearing bridal base.</p></li><li><p></p></li><li><p>*Match foundation and correct colour for a seamless, photo-ready complexion.</p></li><li><p></p></li><li><p>*Sculpt and balance the face with contour, highlight, and blush.</p></li><li><p></p></li><li><p>*Design eye looks and brows tailored to each eye and face shape.</p></li><li><p></p></li><li><p>*Execute soft glam, full glam, and natural bridal styles.</p></li><li><p></p></li><li><p>*Run professional consultations and trial sessions.</p></li><li><p></p></li><li><p>*Create makeup that performs on camera and build a bridal portfolio and business.</p></li><li><p></p></li><li><p>*Complete a full bridal transformation under timed assessment conditions.</p></li></ul><p></p>",
-   "translation": "<p><strong>ሙያዊ የሙሽራ ሜካፕ</strong> ለሁሉም የቆዳ ቀለሞች፣ የፊት ቅርጾች፣ የሙሽራ ባህሎች እና የብርሃን ሁኔታዎች <em>ውብ</em>፣ ረጅም ጊዜ የሚቆይና ለካሜራ ዝግጁ የሆነ የሙሽራ ገጽታ እንዲፈጥሩ እንዲሁም ለደንበኛ የቅንጦት አገልግሎት እንዲሰጡ ያሠለጥንዎታል።</p><p>በዚህ ኮርስ መጨረሻ እርስዎ፦</p><p></p><ul><li><p>* ማንኛውንም የቆዳ ዓይነት እንከን ለሌለውና ረጅም ጊዜ ለሚቆይ የሙሽራ መሠረት ያዘጋጃሉ።</p></li><li><p></p></li><li><p>*እንከን የለሽና ለፎቶ ዝግጁ የሆነ የፊት ገጽታ ለማግኘት ፋውንዴሽን ያዛምዳሉ፤ ቀለምንም ያስተካክላሉ።</p></li><li><p></p></li><li><p>*በኮንቱር፣ በሃይላይት እና በብላሽ ፊትን ይቀርጻሉ፤ ያመጣጥናሉ።</p></li><li><p></p></li><li><p>*ለእያንዳንዱ የዐይን እና የፊት ቅርጽ የሚስማማ የዐይን ሜካፕና የቅንድብ ዲዛይን ይሠራሉ።</p></li><li><p></p></li><li><p>*ሶፍት ግላም፣ ፉል ግላም እና ተፈጥሯዊ የሙሽራ ስልቶችን ይተገብራሉ።</p></li><li><p></p></li><li><p>*ሙያዊ የደንበኛ ምክክሮችንና የሙከራ ክፍለ ጊዜዎችን ያካሂዳሉ።</p></li><li><p></p></li><li><p>*በካሜራ ላይ ውብ ሆኖ የሚታይ ሜካፕ ይሠራሉ፤ የሙሽራ ፖርትፎሊዮ እና ንግድም ይገነባሉ።</p></li><li><p></p></li><li><p>*በጊዜ በተገደበ የምዘና ሁኔታ ሙሉ የሙሽራ ለውጥ ያጠናቅቃሉ።</p></li></ul><p></p>"
+   "source_hash": "fda997d65ebdf546",
+   "source": "<p><strong>Professional Bridal Makeup</strong> trains you to deliver elegant, long-lasting, camera-ready bridal looks across all skin tones, face shapes, bridal cultures, and lighting conditions while providing a luxury client experience.</p><p>By the end of this course you will:</p><p></p><ul><li><p>           * Prepare any skin type for a flawless, long-wearing bridal base.</p></li><li><p></p></li><li><p>           *Match foundation and correct colour for a seamless, photo-ready complexion.</p></li><li><p></p></li><li><p>           *Sculpt and balance the face with contour, highlight, and blush.</p></li><li><p></p></li><li><p>           *Design eye looks and brows tailored to each eye and face shape.</p></li><li><p></p></li><li><p>           *Execute soft glam, full glam, and natural bridal styles.</p></li><li><p></p></li><li><p>           *Run professional consultations and trial sessions.</p></li><li><p></p></li><li><p>           *Create makeup that performs on camera and build a bridal portfolio and business.</p></li><li><p></p></li><li><p>           *Complete a full bridal transformation under timed assessment conditions.</p></li></ul><p></p>",
+   "translation": "<p><strong>ሙያዊ የሙሽራ ሜካፕ</strong> ለሁሉም የቆዳ ቀለሞች፣ የፊት ቅርጾች፣ የሙሽራ ባህሎች እና የብርሃን ሁኔታዎች ውብ፣ ረጅም ጊዜ የሚቆይና ለካሜራ ዝግጁ የሆነ የሙሽራ ገጽታ እንዲፈጥሩ እንዲሁም ለደንበኛ የቅንጦት አገልግሎት እንዲሰጡ ያሠለጥንዎታል።</p><p>በዚህ ኮርስ መጨረሻ እርስዎ፦</p><p></p><ul><li><p>           * ማንኛውንም የቆዳ ዓይነት እንከን ለሌለውና ረጅም ጊዜ ለሚቆይ የሙሽራ መሠረት ያዘጋጃሉ።</p></li><li><p></p></li><li><p>           *እንከን የለሽና ለፎቶ ዝግጁ የሆነ የፊት ገጽታ ለማግኘት ፋውንዴሽን ያዛምዳሉ፤ ቀለምንም ያስተካክላሉ።</p></li><li><p></p></li><li><p>           *በኮንቱር፣ በሃይላይት እና በብላሽ ፊትን ይቀርጻሉ፤ ያመጣጥናሉ።</p></li><li><p></p></li><li><p>           *ለእያንዳንዱ የዐይን እና የፊት ቅርጽ የሚስማማ የዐይን ሜካፕና የቅንድብ ዲዛይን ይሠራሉ።</p></li><li><p></p></li><li><p>           *ሶፍት ግላም፣ ፉል ግላም እና ተፈጥሯዊ የሙሽራ ስልቶችን ይተገብራሉ።</p></li><li><p></p></li><li><p>           *ሙያዊ የደንበኛ ምክክሮችንና የሙከራ ክፍለ ጊዜዎችን ያካሂዳሉ።</p></li><li><p></p></li><li><p>           *በካሜራ ላይ ውብ ሆኖ የሚታይ ሜካፕ ይሠራሉ፤ የሙሽራ ፖርትፎሊዮ እና ንግድም ይገነባሉ።</p></li><li><p></p></li><li><p>           *በጊዜ በተገደበ የምዘና ሁኔታ ሙሉ የሙሽራ ለውጥ ያጠናቅቃሉ።</p></li></ul><p></p>"
   },
   {
    "doctype": "Course Chapter",
@@ -469,8 +469,8 @@
    "course": "professional-certificate-in-lip-blush-lip-neutralization",
    "field": "title_am",
    "source_field": "title",
-   "source_hash": "d06cff0b050c2413",
-   "source": "PMP Machines & Needles ",
+   "source_hash": "f1d5609b33dad0fe",
+   "source": "PMU Machines & Needles ",
    "translation": "የPMU ማሽኖች እና መርፌዎች"
   },
   {
@@ -2199,9 +2199,9 @@
    "course": "professional-certificate-in-lip-blush-lip-neutralization",
    "field": "content_am",
    "source_field": "content",
-   "source_hash": "45124382a9d83c5a",
-   "source": "<p><br>Before performing any semi-permanent makeup procedure, practitioners should carefully outline the proposed lip shape and review it with the client to ensure satisfaction with the design. This step allows for adjustments before pigment implantation begins.Mapping creates balanced symmetry and natural enhancement.<br>Students learn:<br>• Measuring symmetry&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • Defining cupid’s bow<br>• Border shaping&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • Avoiding overlining<br>• Facial harmony analysis</p><p></p><img class=\"rounded-lg max-w-full h-auto my-3\" src=\"/files/lip ma.jpg\"><p></p><p></p>",
-   "translation": "<p><br>ማንኛውንም የከፊል-ቋሚ ሜካፕ (SPMU) ሂደት ከማከናወናቸው በፊት ባለሙያዎች የታቀደውን የከንፈር ቅርጽ በጥንቃቄ በመሳል በዲዛይኑ መርካቱን ለማረጋገጥ ከደንበኛው ጋር መገምገም አለባቸው። ይህ ደረጃ ቀለም ማስገባት ከመጀመሩ በፊት ማስተካከያዎችን ለማድረግ ያስችላል።የከንፈር ካርታ አወጣጥ ሚዛናዊ ተመጣጣኝነትን እና ተፈጥሯዊ ውበትን ይፈጥራል።<br>ተማሪዎች የሚማሩት፦<br>• ተመጣጣኝነትን መለካት&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • የኩፒድ ቀስትን (cupid’s bow) መወሰን<br>• የጠርዝ ቅርጽ ማውጣት&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • ከተፈጥሯዊ መስመር በላይ ማስመርን (overlining) ማስወገድ<br>• የፊት ተስማሚነት ትንተና</p><p></p><img class=\"rounded-lg max-w-full h-auto my-3\" src=\"/files/lip ma.jpg\"><p></p><p></p>"
+   "source_hash": "bc834af5ad10a5ea",
+   "source": "<p><br>Before performing any semi-permanent makeup procedure, practitioners should carefully outline the proposed lip shape and review it with the client to ensure satisfaction with the design. This step allows for adjustments before pigment implantation begins. Mapping creates balanced symmetry and natural enhancement.<br>Students learn:<br>• Measuring symmetry&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • Defining cupid’s bow<br>• Border shaping&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • Avoiding overlining<br>• Facial harmony analysis</p><p></p><img class=\"rounded-lg max-w-full h-auto my-3\" src=\"/files/lip ma.jpg\"><p></p><p></p>",
+   "translation": "<p><br>ማንኛውንም የከፊል-ቋሚ ሜካፕ (SPMU) ሂደት ከማከናወናቸው በፊት ባለሙያዎች የታቀደውን የከንፈር ቅርጽ በጥንቃቄ በመሳል በዲዛይኑ መርካቱን ለማረጋገጥ ከደንበኛው ጋር መገምገም አለባቸው። ይህ ደረጃ ቀለም ማስገባት ከመጀመሩ በፊት ማስተካከያዎችን ለማድረግ ያስችላል። የከንፈር ካርታ አወጣጥ ሚዛናዊ ተመጣጣኝነትን እና ተፈጥሯዊ ውበትን ይፈጥራል።<br>ተማሪዎች የሚማሩት፦<br>• ተመጣጣኝነትን መለካት&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • የኩፒድ ቀስትን (cupid’s bow) መወሰን<br>• የጠርዝ ቅርጽ ማውጣት&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; • ከተፈጥሯዊ መስመር በላይ ማስመርን (overlining) ማስወገድ<br>• የፊት ተስማሚነት ትንተና</p><p></p><img class=\"rounded-lg max-w-full h-auto my-3\" src=\"/files/lip ma.jpg\"><p></p><p></p>"
   },
   {
    "doctype": "Course Lesson",
