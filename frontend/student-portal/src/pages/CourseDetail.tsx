@@ -23,6 +23,10 @@ import {
 } from '@/lib/utils';
 import Avatar from '@/components/Avatar';
 import CoursePreviewPlayer from '@/components/CoursePreviewPlayer';
+import InstructionLanguageToggle from '@/components/InstructionLanguageToggle';
+import { useContentLang } from '@/lib/contentLanguage';
+import { hasAmharic, isFallback, loc } from '@/lib/localize';
+import { useTranslation } from 'react-i18next';
 import {
   Star,
   Clock,
@@ -159,6 +163,8 @@ function CurriculumAccordion({
   hasAccess: boolean;
 }) {
   const [openChapters, setOpenChapters] = useState<Set<number>>(() => new Set([0]));
+  const lang = useContentLang();
+  const { t } = useTranslation('pages');
 
   const toggle = (idx: number) => {
     setOpenChapters((prev) => {
@@ -172,7 +178,7 @@ function CurriculumAccordion({
   if (chapters.length === 0) {
     return (
       <p className="text-gray-500 text-sm py-4">
-        Curriculum details will be available soon.
+        {t('course_detail.curriculum_soon')}
       </p>
     );
   }
@@ -197,15 +203,15 @@ function CurriculumAccordion({
                 />
                 <div>
                   <span className="text-xs text-gray-400 uppercase tracking-wide">
-                    Chapter {chapter.chapter_number}
+                    {t('course_detail.chapter_n', { n: chapter.chapter_number })}
                   </span>
                   <h4 className="font-heading font-medium text-dark text-sm">
-                    {chapter.title}
+                    {loc(chapter, 'title', lang)}
                   </h4>
                 </div>
               </div>
               <span className="text-xs text-gray-400">
-                {chapter.lessons?.length || 0} lessons
+                {t('course_detail.lessons_count', { count: chapter.lessons?.length || 0 })}
               </span>
             </button>
 
@@ -232,7 +238,7 @@ function CurriculumAccordion({
 
                     {/* Lesson info */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-dark truncate">{lesson.title}</p>
+                      <p className="text-sm text-dark truncate">{loc(lesson, 'title', lang)}</p>
                     </div>
 
                     {/* Duration & video indicator */}
@@ -295,6 +301,8 @@ export default function CourseDetail() {
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuth();
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const lang = useContentLang();
+  const { t } = useTranslation('pages');
 
   const [activeTab, setActiveTab] = useState<'description' | 'curriculum' | 'reviews'>(
     'description'
@@ -365,6 +373,19 @@ export default function CourseDetail() {
     () => chapters.reduce((sum, ch) => sum + (ch.lessons?.length || 0), 0),
     [chapters]
   );
+
+  // Amharic is offered only once the course itself has Amharic content.
+  const amharicAvailable = hasAmharic(course);
+  const contentPartiallyEnglish =
+    !!course &&
+    (isFallback(course, 'title', 'am') ||
+      isFallback(course, 'short_introduction', 'am') ||
+      isFallback(course, 'description', 'am') ||
+      chapters.some(
+        (ch) =>
+          isFallback(ch, 'title', 'am') ||
+          (ch.lessons || []).some((l) => isFallback(l, 'title', 'am'))
+      ));
 
   // Public preview video: the first preview-flagged lesson that has a video.
   // Stored as "id/hash"; CoursePreviewPlayer parses and plays it on click.
@@ -447,7 +468,7 @@ export default function CourseDetail() {
     ctaLabel = 'Coming Soon';
     ctaDisabled = true;
   } else if (!isAuthenticated) {
-    ctaLabel = 'Log In to Enroll';
+    ctaLabel = 'Log in to Register';
     ctaAction = () => navigate('/login');
   } else {
     ctaLabel = `Buy Now \u2014 ${formatPrice(priceInfo.final_price, priceInfo.currency)}`;
@@ -469,7 +490,7 @@ export default function CourseDetail() {
             Courses
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-dark truncate max-w-xs">{course.title}</span>
+          <span className="text-dark truncate max-w-xs">{loc(course, 'title', lang)}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -480,21 +501,29 @@ export default function CourseDetail() {
             {/* Category badge */}
             {course.category && (
               <span className="inline-block bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full">
-                {course.category}
+                {loc(course, 'category', lang)}
               </span>
             )}
 
             {/* Title */}
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-dark">
-              {course.title}
+              {loc(course, 'title', lang)}
             </h1>
 
             {/* Short intro */}
             {course.short_introduction && (
               <p className="text-lg text-gray-600 leading-relaxed">
-                {course.short_introduction}
+                {loc(course, 'short_introduction', lang)}
               </p>
             )}
+
+            {/* Language of instruction — independent of the app language */}
+            <div className="rounded-xl border border-primary/30 bg-white/70 px-4 py-3">
+              <InstructionLanguageToggle amharicAvailable={amharicAvailable} />
+              {lang === 'am' && amharicAvailable && contentPartiallyEnglish && (
+                <p className="mt-2 text-xs text-gray-500">{t('common:content_language.partial_note')}</p>
+              )}
+            </div>
 
             {/* Meta row */}
             <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
@@ -512,7 +541,7 @@ export default function CourseDetail() {
               <span className="text-gray-300">|</span>
               <div className="flex items-center gap-1.5">
                 <Users className="w-4 h-4" />
-                <span>{course.enrollment_count || 0} enrolled</span>
+                <span>{course.enrollment_count || 0} registered</span>
               </div>
               <span className="text-gray-300">|</span>
               <div className="flex items-center gap-1.5">
@@ -543,7 +572,7 @@ export default function CourseDetail() {
               <CoursePreviewPlayer
                 videoValue={previewVideoValue}
                 thumbnailUrl={getCourseImageUrl(course)}
-                courseTitle={course.title}
+                courseTitle={loc(course, 'title', lang)}
               />
             ) : (
               <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden">
@@ -587,15 +616,21 @@ export default function CourseDetail() {
                   {/* What You'll Learn — populated from the LMS Course
                       learning_outcomes Custom Field set in the admin. */}
                   {(() => {
-                    const outcomes: string[] = ((course as any).learning_outcomes || '')
+                    const en: string[] = ((course as any).learning_outcomes || '')
                       .split('\n')
                       .map((s: string) => s.trim())
                       .filter(Boolean);
+                    // Amharic lines are index-aligned with English; a blank
+                    // line falls back to the English outcome.
+                    const am: string[] = String(course.learning_outcomes_am || '')
+                      .split('\n')
+                      .map((s: string) => s.trim());
+                    const outcomes = lang === 'am' ? en.map((o, i) => am[i] || o) : en;
                     if (outcomes.length === 0) return null;
                     return (
                       <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-5">
                         <h3 className="font-heading text-lg font-semibold text-dark mb-3">
-                          What You&apos;ll Learn
+                          {t('course_detail.what_youll_learn')}
                         </h3>
                         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
                           {outcomes.map((outcome, i) => (
@@ -625,12 +660,12 @@ export default function CourseDetail() {
                     {course.description ? (
                       <div
                         dangerouslySetInnerHTML={{
-                          __html: DOMPurify.sanitize(course.description),
+                          __html: DOMPurify.sanitize(loc(course, 'description', lang)),
                         }}
                       />
                     ) : (
                       <p className="text-gray-400">
-                        No description available for this course yet.
+                        {t('course_detail.no_description')}
                       </p>
                     )}
                   </div>
@@ -771,6 +806,13 @@ export default function CourseDetail() {
                         </span>
                       </>
                     )}
+                  </div>
+                )}
+
+                {amharicAvailable && (
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <span className="text-xs text-gray-500">{t('common:content_language.short_label')}</span>
+                    <InstructionLanguageToggle variant="compact" amharicAvailable />
                   </div>
                 )}
 

@@ -30,7 +30,7 @@ const items = [
   },
   {
     id: "process",
-    title: "The Enrollment Process",
+    title: "How to Register",
     content:
       "Submit your official application for review. Upon approval, you will gain immediate access to our digital LMS platform to begin your theoretical modules before attending practical sessions in Addis Ababa.",
   },

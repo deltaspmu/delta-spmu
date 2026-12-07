@@ -20,8 +20,10 @@
   --color-sidebar-active: #2D4A38;
   --color-sidebar-text: #A0A0A0;
   --color-sidebar-text-active: #C9A96E;
-  --font-heading: Georgia, 'Times New Roman', serif;
-  --font-body: Inter, system-ui, -apple-system, sans-serif;
+  --font-heading: Georgia, 'Times New Roman', 'Noto Sans Ethiopic', serif;
+  --font-body: Inter, system-ui, -apple-system, 'Noto Sans Ethiopic', sans-serif;
+  /* Amharic (Ge'ez script) — `font-ethiopic` utility for Amharic fields */
+  --font-ethiopic: 'Noto Sans Ethiopic', Inter, system-ui, sans-serif;
 }
 
 /* Base styles */

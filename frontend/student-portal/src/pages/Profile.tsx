@@ -182,7 +182,7 @@ function TelegramSection({
               <p className="text-xs text-gray-500">
                 {t(
                   'pages:profile.telegramLinkedDesc',
-                  'Payment receipts, enrollment confirmations and certificate alerts are sent to your Telegram.'
+                  'Payment receipts, registration confirmations and certificate alerts are sent to your Telegram.'
                 )}
                 {status.linked_on ? ` · ${formatDate(status.linked_on)}` : ''}
               </p>
@@ -218,7 +218,7 @@ function TelegramSection({
           <p className="text-sm text-gray-600">
             {t(
               'pages:profile.telegramDesc',
-              'Connect your Telegram to receive payment receipts, enrollment confirmations and certificate alerts — and check your course progress right from the chat.'
+              'Connect your Telegram to receive payment receipts, registration confirmations and certificate alerts — and check your course progress right from the chat.'
             )}
           </p>
           <button
@@ -614,7 +614,7 @@ export default function Profile() {
                   {
                     key: 'course_updates',
                     label: t('pages:profile.courseUpdates', 'Course Updates'),
-                    desc: t('pages:profile.courseUpdatesDesc', 'Get notified when enrolled courses are updated'),
+                    desc: t('pages:profile.courseUpdatesDesc', 'Get notified when your registered courses are updated'),
                     value: courseUpdates,
                     setter: setCourseUpdates,
                   },

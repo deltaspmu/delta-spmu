@@ -144,5 +144,15 @@
     "en": "English",
     "am": "አማርኛ",
     "switch_to": "ቋንቋውን ወደ {{language}} ቀይር"
+  },
+  "content_language": {
+    "label": "የትምህርት ቋንቋ",
+    "short_label": "የኮርስ ቋንቋ",
+    "english": "English",
+    "amharic": "አማርኛ",
+    "available_in_amharic": "በአማርኛ ይገኛል",
+    "amharic_coming_soon": "የአማርኛ ቅጂ በቅርቡ ይመጣል",
+    "partial_note": "የዚህ ኮርስ አንዳንድ ክፍሎች በእንግሊዝኛ ብቻ ይገኛሉ።",
+    "hint": "ይህን ኮርስ ለመማር የሚፈልጉትን ቋንቋ ይምረጡ። ይህ የመተግበሪያውን ቋንቋ አይቀይርም።"
   }
 }

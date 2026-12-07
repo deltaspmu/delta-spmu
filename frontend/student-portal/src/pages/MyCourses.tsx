@@ -1,3 +1,5 @@
+import { useContentLang } from '@/lib/contentLanguage';
+import { loc } from '@/lib/localize';
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -51,6 +53,7 @@ function CourseRowSkeleton() {
 
 export default function MyCourses() {
   const { t } = useTranslation(['common', 'pages']);
+  const lang = useContentLang();
   const [activeTab, setActiveTab] = useState<Tab>('all');
 
   // Fetch enrolled courses
@@ -233,7 +236,7 @@ export default function MyCourses() {
                   )
                 : t(
                     'pages:myCourses.noEnrollments',
-                    'Start learning by enrolling in a course.'
+                    'Start learning by registering for a course.'
                   )}
             </p>
             <Link
@@ -263,7 +266,7 @@ export default function MyCourses() {
                     >
                       <img
                         src={getCourseImageUrl(course)}
-                        alt={course.title}
+                        alt={loc(course, 'title', lang)}
                         className="w-full h-full object-cover aspect-video sm:aspect-[4/3]"
                         loading="lazy"
                       />
@@ -278,7 +281,7 @@ export default function MyCourses() {
                             className="min-w-0"
                           >
                             <h3 className="font-heading font-semibold text-dark text-base sm:text-lg line-clamp-2 hover:text-primary transition-colors">
-                              {course.title}
+                              {loc(course, 'title', lang)}
                             </h3>
                           </Link>
                           <span

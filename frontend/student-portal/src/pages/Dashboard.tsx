@@ -1,3 +1,5 @@
+import { useContentLang } from '@/lib/contentLanguage';
+import { loc } from '@/lib/localize';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -101,6 +103,7 @@ function RecommendationSkeleton() {
 
 export default function Dashboard() {
   const { t } = useTranslation(['common', 'pages']);
+  const lang = useContentLang();
   const { user } = useAuth();
 
   // Fetch enrolled courses
@@ -276,7 +279,7 @@ export default function Dashboard() {
             <StatCard
               icon={<BookOpen className="w-6 h-6 text-primary" />}
               value={enrolledCourses.length}
-              label={t('pages:dashboard.enrolledCourses', 'Enrolled Courses')}
+              label={t('pages:dashboard.enrolledCourses', 'Registered Courses')}
             />
             <StatCard
               icon={<Award className="w-6 h-6 text-primary" />}
@@ -325,7 +328,7 @@ export default function Dashboard() {
               <p className="text-gray-500 mb-4">
                 {t(
                   'pages:dashboard.no_courses',
-                  "You haven't enrolled in any courses yet."
+                  "You haven't registered for any courses yet."
                 )}
               </p>
               <Link
@@ -342,7 +345,7 @@ export default function Dashboard() {
               <p className="text-gray-500 mb-4">
                 {t(
                   'pages:dashboard.all_courses_completed',
-                  "You've completed all your enrolled courses."
+                  "You've completed all your registered courses."
                 )}
               </p>
               <Link
@@ -364,14 +367,14 @@ export default function Dashboard() {
                   <div className="aspect-video overflow-hidden">
                     <img
                       src={getCourseImageUrl(course)}
-                      alt={course.title}
+                      alt={loc(course, 'title', lang)}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
                     />
                   </div>
                   <div className="p-4">
                     <h3 className="font-heading font-semibold text-dark text-sm line-clamp-2 mb-3">
-                      {course.title}
+                      {loc(course, 'title', lang)}
                     </h3>
                     <div className="mb-2">
                       <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
@@ -428,14 +431,14 @@ export default function Dashboard() {
                     <div className="aspect-video overflow-hidden">
                       <img
                         src={getCourseImageUrl(course)}
-                        alt={course.title}
+                        alt={loc(course, 'title', lang)}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         loading="lazy"
                       />
                     </div>
                     <div className="p-4">
                       <h3 className="font-heading font-semibold text-dark text-sm line-clamp-2 mb-2">
-                        {course.title}
+                        {loc(course, 'title', lang)}
                       </h3>
                       <div className="flex items-center gap-2 mb-2">
                         <Avatar

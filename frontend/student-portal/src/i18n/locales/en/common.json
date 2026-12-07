@@ -15,9 +15,9 @@
     "contact": "Contact"
   },
   "auth": {
-    "login": "Log In",
-    "register": "Sign Up",
-    "logout": "Log Out",
+    "login": "Log in",
+    "register": "Register",
+    "logout": "Log out",
     "email": "Email Address",
     "password": "Password",
     "full_name": "Full Name",
@@ -28,7 +28,7 @@
     "confirm_password": "Confirm Password",
     "dont_have_account": "Don't have an account?",
     "already_have_account": "Already have an account?",
-    "sign_up_free": "Sign up free",
+    "sign_up_free": "Register free",
     "logging_in": "Logging in...",
     "registering": "Creating account...",
     "sending_reset": "Sending reset link...",
@@ -43,7 +43,7 @@
     "or": "or"
   },
   "buttons": {
-    "enroll": "Enroll Now",
+    "enroll": "Register Now",
     "buy_now": "Buy Now",
     "buy_bundle": "Buy All Courses",
     "start_learning": "Start Learning",
@@ -144,5 +144,15 @@
     "en": "English",
     "am": "አማርኛ",
     "switch_to": "Switch language to {{language}}"
+  },
+  "content_language": {
+    "label": "Language of instruction",
+    "short_label": "Course language",
+    "english": "English",
+    "amharic": "አማርኛ",
+    "available_in_amharic": "Available in Amharic",
+    "amharic_coming_soon": "Amharic version coming soon",
+    "partial_note": "Some parts of this course are only available in English.",
+    "hint": "Choose the language you want to study this course in. This doesn't change the app language."
   }
 }

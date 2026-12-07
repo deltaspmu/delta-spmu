@@ -1,3 +1,5 @@
+import { useContentLang } from '@/lib/contentLanguage';
+import { loc } from '@/lib/localize';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -54,6 +56,7 @@ interface CourseCardProps {
 }
 
 function CourseCard({ course, onRemove }: CourseCardProps) {
+  const lang = useContentLang();
   return (
     <div className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col relative">
       {/* Remove button */}
@@ -73,13 +76,13 @@ function CourseCard({ course, onRemove }: CourseCardProps) {
       <Link to={`/course/${course.name}`} className="relative aspect-video overflow-hidden">
         <img
           src={getCourseImageUrl(course)}
-          alt={course.title}
+          alt={loc(course, 'title', lang)}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           loading="lazy"
         />
         {course.category && (
           <span className="absolute top-3 left-3 bg-dark/90 text-white text-xs font-medium px-2.5 py-1 rounded-full backdrop-blur-sm">
-            {course.category}
+            {loc(course, 'category', lang)}
           </span>
         )}
       </Link>
@@ -88,7 +91,7 @@ function CourseCard({ course, onRemove }: CourseCardProps) {
       <div className="p-4 flex flex-col flex-1">
         <Link to={`/course/${course.name}`}>
           <h3 className="font-heading font-semibold text-dark text-base line-clamp-2 mb-2 hover:text-primary transition-colors">
-            {course.title}
+            {loc(course, 'title', lang)}
           </h3>
         </Link>
 

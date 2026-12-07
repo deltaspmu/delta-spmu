@@ -1,3 +1,5 @@
+import { useContentLang } from '@/lib/contentLanguage';
+import { loc } from '@/lib/localize';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -13,6 +15,7 @@ interface FeaturedCoursesRowProps {
 
 export default function FeaturedCoursesRow({ title, courses, seeAllLink }: FeaturedCoursesRowProps) {
   const { t } = useTranslation();
+  const lang = useContentLang();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -69,17 +72,17 @@ export default function FeaturedCoursesRow({ title, courses, seeAllLink }: Featu
           {courses.map((course) => (
             <Link
               key={course.name}
-              to={`/courses/${course.name}`}
+              to={`/course/${course.name}`}
               className="snap-start shrink-0 w-[280px] rounded-xl overflow-hidden border border-gray-100 bg-white shadow-sm hover:shadow-md transition-shadow"
             >
               <img
                 src={getCourseImageUrl(course)}
-                alt={course.title}
+                alt={loc(course, 'title', lang)}
                 className="w-full h-40 object-cover"
               />
               <div className="p-4 space-y-2">
                 <h3 className="font-semibold text-gray-900 line-clamp-2 text-sm leading-snug">
-                  {course.title}
+                  {loc(course, 'title', lang)}
                 </h3>
                 <p className="text-xs text-gray-500">{course.instructor_name}</p>
                 <div className="flex items-center gap-1 text-xs">
