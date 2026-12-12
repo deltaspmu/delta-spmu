@@ -1,7 +1,11 @@
 """Test SMTP auth + send to Resend directly from the EC2 instance.
 
 Bypasses Frappe entirely so we can isolate where the timeout is coming from.
+
+Usage (never hardcode the key in this file — the repo is public):
+    RESEND_API_KEY=... SMTP_TEST_TO=you@example.com python3 test_smtp.py
 """
+import os
 import smtplib
 import socket
 import ssl
@@ -11,9 +15,9 @@ from email.mime.multipart import MIMEMultipart
 HOST = "smtp.resend.com"
 PORT = 465
 USERNAME = "resend"
-PASSWORD = "re_KkntoFkG_4eMD4JdFx68Sp3Ecd7X2urGd"
-FROM = "noreply@deltaspmu.com"
-TO = "tigrayinsights@gmail.com"
+PASSWORD = os.environ["RESEND_API_KEY"]
+FROM = os.environ.get("SMTP_TEST_FROM", "noreply@deltaspmu.com")
+TO = os.environ["SMTP_TEST_TO"]
 
 print(f"--- Connecting to {HOST}:{PORT} (SSL) ---")
 try:
