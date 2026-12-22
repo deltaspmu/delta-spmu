@@ -3,6 +3,10 @@ import NoiseOverlay from "./components/ui/NoiseOverlay";
 import SmoothScroll from "./components/ui/SmoothScroll";
 import CustomCursor from "./components/ui/CustomCursor";
 
+/* ── Christmas campaign (removes itself when the offer ends) ── */
+import GiftCountdown from "./components/christmas/GiftCountdown";
+import { useCampaignActive } from "./lib/campaign";
+
 /* ── Sections ── */
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -18,8 +22,10 @@ import Contact from "./components/Contact";
 import FooterCTA from "./components/FooterCTA";
 
 function App() {
+  const christmas = useCampaignActive();
+
   return (
-    <>
+    <div data-season={christmas ? "christmas" : undefined}>
       {/* ── Persistent overlays ── */}
       <NoiseOverlay />
       <CustomCursor />
@@ -28,6 +34,7 @@ function App() {
       <SmoothScroll>
         <main>
           <Hero />
+          {christmas && <GiftCountdown />}
           <About />
           <Founder />
           <BusinessEdge />
@@ -41,7 +48,7 @@ function App() {
           <FooterCTA />
         </main>
       </SmoothScroll>
-    </>
+    </div>
   );
 }
 

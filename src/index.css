@@ -101,6 +101,25 @@
   font-display: swap;
 }
 
+/* ─── Accent tokens (consumed by tailwind.config.js) ─── */
+:root {
+  --accent: 192 112 60;       /* terracotta #C0703C */
+  --accent-dark: 165 89 44;   /* terracotta dark #A5592C */
+}
+
+/* Christmas: berry on the cream sections, gilt on the dark ones. The attribute
+   is set by App.jsx only while the campaign runs, so the site returns to
+   terracotta by itself when the offer ends. */
+[data-season="christmas"] {
+  --accent: 138 31 45;
+  --accent-dark: 110 21 34;
+}
+[data-season="christmas"] section.bg-charcoal,
+[data-season="christmas"] footer.bg-charcoal {
+  --accent: 221 185 112;
+  --accent-dark: 201 162 84;
+}
+
 /* ─── Globals ─── */
 html {
   scroll-behavior: auto; /* Lenis handles smooth scroll */
@@ -122,6 +141,114 @@ a, button, input, textarea, select, [role="button"] {
 }
 
 ::selection {
-  background-color: #C0703C;
+  background-color: rgb(var(--accent-dark));
   color: #F4F1E8;
+}
+
+/* ─── Christmas campaign ─── */
+
+/* Satin: one light source from the left, the same on every ribbon. */
+.satin-y {
+  background: linear-gradient(90deg, #5e101c 0%, #8a1f2d 14%, #a93241 34%, #c4515f 44%, #9c2837 58%, #8a1f2d 82%, #5e101c 100%);
+}
+.satin-x {
+  background: linear-gradient(180deg, #5e101c 0%, #8a1f2d 14%, #a93241 34%, #c4515f 44%, #9c2837 58%, #8a1f2d 82%, #5e101c 100%);
+}
+
+/* Wrapping paper printed with a three-petal motif taken from the logo knot. */
+.gift-paper {
+  background-color: #2f3d2a;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23DDB970' stroke-width='.9' stroke-opacity='.5'%3E%3Cg id='a'%3E%3Cpath d='M18 18A13 13 0 0 1 18 5 13 13 0 0 1 18 18Z'/%3E%3Cpath transform='rotate(120 18 18)' d='M18 18A13 13 0 0 1 18 5 13 13 0 0 1 18 18Z'/%3E%3Cpath transform='rotate(240 18 18)' d='M18 18A13 13 0 0 1 18 5 13 13 0 0 1 18 18Z'/%3E%3C/g%3E%3Cg transform='translate(36 36)'%3E%3Cpath d='M18 18A13 13 0 0 1 18 5 13 13 0 0 1 18 18Z'/%3E%3Cpath transform='rotate(120 18 18)' d='M18 18A13 13 0 0 1 18 5 13 13 0 0 1 18 18Z'/%3E%3Cpath transform='rotate(240 18 18)' d='M18 18A13 13 0 0 1 18 5 13 13 0 0 1 18 18Z'/%3E%3C/g%3E%3Cg fill='%23DDB970' fill-opacity='.55' stroke='none'%3E%3Ccircle cx='54' cy='18' r='1.3'/%3E%3Ccircle cx='18' cy='54' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+}
+
+/* The wrapped portrait. State lives in data-open; every step is a transition,
+   so the sequence reads bow → ribbon → paper → portrait. */
+.gift { perspective: 1400px; }
+.gift-half {
+  transition: transform 1.1s cubic-bezier(0.6, 0, 0.15, 1) 0.42s, opacity 0.35s linear 1.15s, visibility 0s linear 1.55s;
+  backface-visibility: visible;
+}
+.gift[data-open="true"] .gift-half { opacity: 0; visibility: hidden; }
+.gift[data-open="true"] .gift-half-l { transform: rotateY(-118deg); }
+.gift[data-open="true"] .gift-half-r { transform: rotateY(118deg); }
+
+.gift-band-v { transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.3, 1) 0.24s; clip-path: inset(0 0 0 0); }
+.gift[data-open="true"] .gift-band-v { clip-path: inset(100% 0 0 0); }
+.gift-band-h { transition: clip-path 0.45s cubic-bezier(0.7, 0, 0.3, 1) 0.18s; clip-path: inset(0 0 0 0); }
+.gift[data-open="true"] .gift-band-hl { clip-path: inset(0 100% 0 0); }
+.gift[data-open="true"] .gift-band-hr { clip-path: inset(0 0 0 100%); }
+
+.bow-part {
+  transform-box: view-box;
+  transform-origin: 120px 78px;
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.25s linear 0.3s;
+}
+.gift[data-open="true"] .bow-loop-l { transform: rotate(-38deg) scale(0.12); opacity: 0; }
+.gift[data-open="true"] .bow-loop-r { transform: rotate(38deg) scale(0.12); opacity: 0; }
+.gift[data-open="true"] .bow-tails { transform: translateY(70px) scaleY(1.25); opacity: 0; }
+.gift[data-open="true"] .bow-knot { transform: translateY(24px) scale(0.5); opacity: 0; }
+
+.gift-photo { transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s; transform: scale(1.1); }
+.gift[data-open="true"] .gift-photo { transform: scale(1); }
+
+/* A bow that asks to be pulled: one small tug, then a long rest. */
+@keyframes bow-tug {
+  0%, 82%, 100% { transform: translateY(0); }
+  88% { transform: translateY(9px); }
+  93% { transform: translateY(-2px); }
+}
+.bow-tug { animation: bow-tug 5s cubic-bezier(0.45, 0, 0.2, 1) 2.5s infinite; }
+
+@keyframes light-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.garland-light { animation: light-glow 3.6s ease-in-out infinite; }
+
+@keyframes digit-settle {
+  from { transform: translateY(-0.28em); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+.digit-settle { display: inline-block; animation: digit-settle 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Wensley only has old-style figures ("5,ooo"), which shrink a price, so prices
+   are set in Visia Pro. */
+.gift-price {
+  font-family: "Visia Pro", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* The regular price is crossed out as its card arrives. */
+.price-struck { position: relative; text-decoration: none; white-space: nowrap; }
+.price-struck::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 45%;
+  height: 2px;
+  background: #e58b95;
+  transform: rotate(-3deg);
+}
+.on-cream .price-struck::after { background: #8a1f2d; }
+
+/* The offer strip makes the fixed header taller; keep jump links clear of it. */
+[data-season="christmas"] section[id] { scroll-margin-top: 40px; }
+
+[data-season="christmas"] :is(a, button):focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bow-tug, .garland-light, .digit-settle { animation: none; }
+  .gift-half, .gift-band-v, .gift-band-h, .bow-part, .gift-photo {
+    transition: opacity 0.3s linear, visibility 0s linear 0.3s;
+  }
+  .gift[data-open="true"] :is(.gift-half, .bow-part) { transform: none; }
+  .gift-photo { transform: none; }
 }

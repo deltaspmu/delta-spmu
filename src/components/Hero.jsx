@@ -13,6 +13,18 @@ import {
   Briefcase,
 } from "lucide-react";
 import config from "../config";
+import {
+  GIFT_PRICE,
+  LAST_DAY,
+  MAX_PERCENT,
+  REGULAR_FROM,
+  REGULAR_TO,
+  formatEtb,
+  useCampaignActive,
+} from "../lib/campaign";
+import { FirSpray } from "./christmas/Fir";
+import GiftWrap from "./christmas/GiftWrap";
+import OfferStrip from "./christmas/OfferStrip";
 
 const NAV_LINKS = [
   { label: "Home", href: "#" },
@@ -50,9 +62,68 @@ function TikTok({ className }) {
   );
 }
 
+/* The campaign's hero copy: the gift, the price, what it normally costs. */
+function ChristmasCopy() {
+  // Settles into place but is readable from the first frame: the price must
+  // never wait on an animation.
+  const rise = (i) => ({
+    initial: { y: 18 + i * 8 },
+    animate: { y: 0 },
+    transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+  });
+  return (
+    <div className="on-cream order-1">
+      <motion.h1
+        {...rise(0)}
+        className="text-balance font-heading text-[clamp(2.4rem,5vw,4.4rem)] leading-[1.05] tracking-tight text-charcoal"
+      >
+        Gift yourself the art of permanent makeup
+      </motion.h1>
+
+      <motion.div {...rise(1)} className="mt-7 flex flex-wrap items-end gap-x-6 gap-y-2 lg:mt-9">
+        <p className="gift-price text-[clamp(3.1rem,5.6vw,5rem)] leading-[0.9] text-berry">
+          {GIFT_PRICE}
+        </p>
+        <p className="font-body text-[15px] leading-snug text-charcoal/80">
+          for any course, up to {MAX_PERCENT}% off
+          <br />
+          <span className="sr-only">Regular prices </span>
+          <s className="price-struck">
+            {REGULAR_FROM.toLocaleString("en-US")} to {formatEtb(REGULAR_TO)}
+          </s>
+        </p>
+      </motion.div>
+
+      <motion.div {...rise(2)} className="mt-8 flex flex-wrap gap-3 sm:gap-4 lg:mt-10">
+        <a
+          href={config.studentPortalLive ? config.coursesUrl : "#programs"}
+          data-cta="hero-claim-gift"
+          className="group inline-flex items-center gap-2.5 bg-berry px-8 py-4 font-body text-[15px] font-semibold text-white transition-colors duration-300 hover:bg-berry-dark"
+        >
+          Claim your gift
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </a>
+        <a
+          href="#programs"
+          data-cta="hero-see-courses"
+          className="inline-flex items-center border border-charcoal/30 px-8 py-4 font-body text-[15px] font-semibold text-charcoal transition-colors duration-300 hover:border-charcoal hover:bg-charcoal hover:text-white"
+        >
+          See the courses
+        </a>
+      </motion.div>
+
+      <motion.p {...rise(3)} className="mt-5 font-body text-[14px] text-charcoal/75">
+        Yours until the end of {LAST_DAY}, Addis Ababa time.
+      </motion.p>
+    </div>
+  );
+}
+
 export default function Hero() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [unwrapped, setUnwrapped] = useState(false);
+  const christmas = useCampaignActive();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -78,9 +149,13 @@ export default function Hero() {
 
       {/* ── Fixed Header (utility bar + nav) ── */}
       <header className="fixed top-0 left-0 z-50 w-full">
+        {christmas && <OfferStrip />}
+
         {/* Utility bar — collapses on scroll */}
         <div
-          className={`overflow-hidden bg-olive text-alabaster transition-all duration-500 ${
+          className={`overflow-hidden text-alabaster transition-all duration-500 ${
+            christmas ? "hidden bg-charcoal lg:block" : "bg-olive"
+          } ${
             scrolled ? "max-h-0 opacity-0" : "max-h-14 opacity-100"
           }`}
         >
@@ -259,9 +334,20 @@ export default function Hero() {
         </nav>
       </header>
 
+      {christmas && (
+        <FirSpray className="absolute -right-7 top-[104px] w-[6.5rem] -scale-x-100 sm:-right-6 sm:w-60 lg:-right-4 lg:top-[128px] lg:w-[21rem]" />
+      )}
+
       {/* ── Hero Content ── */}
-      <div className="relative z-10 mx-auto grid min-h-screen max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-16 pt-36 lg:grid-cols-2 lg:gap-8 lg:px-12 lg:pt-40">
+      <div
+        className={`relative z-10 mx-auto grid min-h-screen max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-16 lg:grid-cols-2 lg:gap-8 lg:px-12 ${
+          christmas ? "pt-40 lg:pt-48" : "pt-36 lg:pt-40"
+        }`}
+      >
         {/* ── Left: copy ── */}
+        {christmas ? (
+          <ChristmasCopy />
+        ) : (
         <div className="order-2 lg:order-1">
           <motion.p
             variants={fadeUp}
@@ -332,29 +418,41 @@ export default function Hero() {
             </a>
           </motion.div>
         </div>
+        )}
 
         {/* ── Right: image + feature badges ── */}
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.2 }}
-          className="relative order-1 mx-auto w-full max-w-md lg:order-2 lg:max-w-none lg:pr-20"
+          className={`relative mx-auto w-full max-w-md lg:order-2 lg:max-w-none lg:pr-20 ${
+            christmas ? "order-2" : "order-1"
+          }`}
         >
           {/* Arched sage frame behind */}
           <div className="absolute inset-x-6 -top-4 bottom-0 rounded-t-[180px] bg-olive/15 lg:inset-x-10" />
 
-          {/* Portrait */}
-          <div className="relative overflow-hidden rounded-t-[180px] rounded-b-2xl shadow-[0_30px_80px_rgba(47,61,42,0.18)]">
-            <img
-              src="/images/Hero_Image.jpg"
-              alt="Permanent makeup artist at work"
-              className="aspect-[4/5] h-full w-full object-cover"
-            />
-          </div>
+          {/* Portrait — gift-wrapped while the Christmas campaign runs */}
+          {christmas ? (
+            <GiftWrap onOpen={() => setUnwrapped(true)} />
+          ) : (
+            <div className="relative overflow-hidden rounded-t-[180px] rounded-b-2xl shadow-[0_30px_80px_rgba(47,61,42,0.18)]">
+              <img
+                src="/images/Hero_Image.jpg"
+                alt="Permanent makeup artist at work"
+                className="aspect-[4/5] h-full w-full object-cover"
+              />
+            </div>
+          )}
 
           {/* Feature badges — wrap below the portrait on mobile (no overflow),
-              float as a column over the image on large screens. */}
-          <div className="mt-5 flex flex-wrap justify-center gap-3 lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:flex-col lg:flex-nowrap lg:justify-start lg:-right-2">
+              float as a column over the image on large screens. At Christmas
+              they are part of the gift, so they wait there until it's opened. */}
+          <div
+            className={`mt-5 flex transition-opacity delay-1000 duration-700 ${
+              christmas && !unwrapped ? "lg:pointer-events-none lg:opacity-0" : ""
+            } flex-wrap justify-center gap-3 lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:flex-col lg:flex-nowrap lg:justify-start lg:-right-2`}
+          >
             {FEATURES.map(({ label, Icon }, i) => (
               <motion.div
                 key={label}
