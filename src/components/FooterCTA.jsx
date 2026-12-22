@@ -1,9 +1,14 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import config from "../config";
+import { GIFT_PRICE, LAST_DAY, useCampaignActive } from "../lib/campaign";
+import { Garland } from "./christmas/Fir";
+import Snow from "./christmas/Snow";
+import TimeLeft from "./christmas/TimeLeft";
 
 export default function FooterCTA() {
   const sectionRef = useRef(null);
+  const christmas = useCampaignActive();
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
@@ -43,6 +48,13 @@ export default function FooterCTA() {
         <div className="absolute inset-0 bg-charcoal/80" />
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-charcoal/40" />
 
+        {christmas && (
+          <>
+            <Snow />
+            <Garland className="absolute inset-x-0 top-0 h-[84px] md:h-[110px]" />
+          </>
+        )}
+
         {/* Content */}
         <div className="relative z-10 mx-auto max-w-3xl px-6 text-center">
           <motion.div
@@ -62,9 +74,19 @@ export default function FooterCTA() {
             custom={1}
             className="font-heading text-[clamp(2rem,5vw,3.8rem)] leading-[1.08] tracking-tight text-white"
           >
-            Ready to Begin
-            <br />
-            Your <span className="italic text-nude">Journey</span>?
+            {christmas ? (
+              <>
+                Your Gift Is
+                <br />
+                <span className="italic text-gilt">Still Wrapped</span>
+              </>
+            ) : (
+              <>
+                Ready to Begin
+                <br />
+                Your <span className="italic text-nude">Journey</span>?
+              </>
+            )}
           </motion.h2>
 
           <motion.p
@@ -73,11 +95,18 @@ export default function FooterCTA() {
             whileInView="visible"
             viewport={{ once: true }}
             custom={2}
-            className="mx-auto mt-6 max-w-lg font-body text-[15px] font-light leading-relaxed text-white/50"
+            className={`mx-auto mt-6 max-w-lg font-body leading-relaxed ${
+              christmas ? "text-[16px] text-white/85" : "text-[15px] font-light text-white/50"
+            }`}
           >
-            Join a disciplined, professional learning community committed to
-            excellence. Apply today, access the LMS, and start your sacred
-            transformation.
+            {christmas ? (
+              <>
+                Any course for {GIFT_PRICE}, until the end of {LAST_DAY}.
+                <TimeLeft className="mt-5 w-full justify-center text-[clamp(1.4rem,5vw,2rem)] text-gilt" />
+              </>
+            ) : (
+              "Join a disciplined, professional learning community committed to excellence. Apply today, access the LMS, and start your sacred transformation."
+            )}
           </motion.p>
 
           <motion.div
@@ -88,11 +117,11 @@ export default function FooterCTA() {
             custom={3}
           >
             <a
-              href="#admissions"
-              data-cta="footer-apply"
+              href={christmas && config.studentPortalLive ? config.coursesUrl : "#admissions"}
+              data-cta={christmas ? "footer-claim-gift" : "footer-apply"}
               className="group mt-10 inline-flex items-center gap-3 bg-nude px-10 py-4 font-body text-[13px] font-semibold uppercase tracking-wide text-white transition-all duration-300 hover:bg-terracotta-dark hover:shadow-[0_20px_60px_rgba(192,112,60,0.3)]"
             >
-              Register Now
+              {christmas ? "Claim your gift" : "Register Now"}
               <svg
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                 fill="none"

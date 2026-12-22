@@ -21,16 +21,24 @@ export default {
         "olive-light": "#A6A877",
 
         /* ── Terracotta / copper — accent pop: highlighted words, key CTAs, links ── */
-        terracotta: "#C0703C",
-        "terracotta-dark": "#A5592C",
+        /*    Driven by CSS variables (src/index.css) so a seasonal campaign can
+              re-tint the accent; the defaults are #C0703C / #A5592C. */
+        terracotta: "rgb(var(--accent) / <alpha-value>)",
+        "terracotta-dark": "rgb(var(--accent-dark) / <alpha-value>)",
 
         /* ── Champagne tan — soft icon circles & dividers ── */
         tan: "#D8C7A1",
 
         /* ── Legacy aliases (back-compat for existing components):
               the old gold "nude" tokens now resolve to the terracotta accent ── */
-        nude: "#C0703C",
-        "nude-dark": "#A5592C",
+        nude: "rgb(var(--accent) / <alpha-value>)",
+        "nude-dark": "rgb(var(--accent-dark) / <alpha-value>)",
+
+        /* ── Christmas campaign ── */
+        berry: "#8A1F2D",
+        "berry-dark": "#5E101C",
+        "berry-light": "#B23A48",
+        gilt: "#DDB970",
       },
       fontFamily: {
         heading: ["Wensley", "serif"],

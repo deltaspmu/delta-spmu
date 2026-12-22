@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { GIFT_PRICE, LAST_DAY, useCampaignActive } from "../lib/campaign";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -52,6 +53,9 @@ const faqs = [
       "All essential training materials, practice supplies, and access to professional-grade equipment are included in your tuition. You will work with the same instruments and pigments used in professional clinical settings.",
   },
 ];
+
+// Replaces the "Tuition varies" answer while every course is one price.
+const CHRISTMAS_COST = `As our Christmas gift, every course is ${GIFT_PRICE} until the end of ${LAST_DAY}, Addis Ababa time. After that, each course returns to its regular price. Contact our admissions team if you have a question about payment.`;
 
 function FAQItem({ item, index, isOpen, onToggle }) {
   return (
@@ -136,6 +140,7 @@ function FAQItem({ item, index, isOpen, onToggle }) {
 
 export default function FAQ() {
   const [openId, setOpenId] = useState(faqs[0].id);
+  const christmas = useCampaignActive();
 
   const toggle = (id) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -202,7 +207,7 @@ export default function FAQ() {
           {faqs.map((item, index) => (
             <FAQItem
               key={item.id}
-              item={item}
+              item={christmas && item.id === "cost" ? { ...item, answer: CHRISTMAS_COST } : item}
               index={index}
               isOpen={openId === item.id}
               onToggle={() => toggle(item.id)}
