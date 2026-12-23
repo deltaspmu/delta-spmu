@@ -408,13 +408,15 @@ export default function Profile() {
   };
 
   // ------- Notification preferences -------
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [courseUpdates, setCourseUpdates] = useState(true);
-  const [promotionalEmails, setPromotionalEmails] = useState(false);
+  const savedPrefs = user?.notification_preferences;
+  const [emailNotifications, setEmailNotifications] = useState(savedPrefs?.email_notifications ?? true);
+  const [courseUpdates, setCourseUpdates] = useState(savedPrefs?.course_updates ?? true);
+  const [promotionalEmails, setPromotionalEmails] = useState(savedPrefs?.promotional_emails ?? false);
 
   const notifMutation = useMutation({
     mutationFn: (prefs: Record<string, unknown>) => updateNotificationPreferences(prefs),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await refreshUser();
       showToast(t('pages:profile.prefsUpdated', 'Preferences saved'));
     },
     onError: () => {
