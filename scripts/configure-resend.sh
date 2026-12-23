@@ -4,6 +4,11 @@
 # Usage:
 #   ./scripts/configure-resend.sh <staging|prod> <RESEND_API_KEY> [from_email]
 #
+#   EMAIL_ACCOUNT_NAME overrides which Email Account is created/updated
+#   (default "Resend Outgoing"). email_id is unique, so if an account with
+#   the same from-address already exists under another name, target it, e.g.
+#     EMAIL_ACCOUNT_NAME="Delta SPMU Academy" ./scripts/configure-resend.sh prod "$KEY"
+#
 # Example:
 #   ./scripts/configure-resend.sh staging re_xxxxxxxxxxxx
 #
@@ -34,7 +39,7 @@
 set -e
 source "$(cd "$(dirname "$0")" && pwd)/lib/load-env.sh" "$1"
 
-EMAIL_ACCOUNT_NAME="Resend Outgoing"
+EMAIL_ACCOUNT_NAME="${EMAIL_ACCOUNT_NAME:-Resend Outgoing}"
 
 RESEND_API_KEY="${2:?Usage: configure-resend.sh <staging|prod> <RESEND_API_KEY> [from_email]}"
 FROM_EMAIL="${3:-$FROM_EMAIL}"
@@ -115,7 +120,8 @@ ssh ${EC2_HOST} "cat /tmp/configure_resend.out | grep -E '(OK|Creating|Updating|
 
 echo ""
 echo "==> Cleaning up..."
-ssh ${EC2_HOST} "rm -f /tmp/configure_resend.py /tmp/configure_resend.out"
+# The .out file is owned by frappe and may echo the key in a traceback.
+ssh -n ${EC2_HOST} "sudo rm -f /tmp/configure_resend.py /tmp/configure_resend.out" </dev/null
 
 echo ""
 echo "==> Done. Test it via the student portal /register page,"

@@ -1,9 +1,12 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { useCampaignActive } from "../lib/campaign";
+import { FirSpray } from "./christmas/Fir";
 
 export default function About() {
   const sectionRef = useRef(null);
   const imageRef = useRef(null);
+  const christmas = useCampaignActive();
 
   /* parallax on the image */
   const { scrollYProgress } = useScroll({
@@ -150,6 +153,10 @@ export default function About() {
             {/* Warm overlay tint */}
             <div className="absolute inset-0 bg-gradient-to-t from-charcoal/20 via-transparent to-transparent" />
           </motion.div>
+
+          {christmas && (
+            <FirSpray className="absolute -left-5 -top-6 w-40 md:-left-10 md:-top-10 md:w-64" />
+          )}
 
           {/* Decorative offset frame */}
           <div className="absolute -bottom-4 -right-4 -z-10 hidden h-full w-full border border-nude/40 md:block" />
