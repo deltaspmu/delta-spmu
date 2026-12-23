@@ -239,6 +239,9 @@ def _process_successful_payment(transaction_name):
         transaction_name,
         ["name", "user", "course", "bundle", "bundle_courses_snapshot", "course_title", "transaction_id", "amount", "currency", "status"],
         as_dict=True,
+        # The provider's webhook and the success page can confirm the same
+        # payment together. Lock the row so only one of them processes it.
+        for_update=True,
     )
 
     if not tx:
@@ -898,6 +901,9 @@ def check_payment_status(transaction_id):
                     tx.status = "Failed"
             if amount_ok:
                 _process_successful_payment(tx.name)
+                # Frappe rolls back at the end of a GET request, which would
+                # drop the SMS and Telegram receipts queued for after commit.
+                frappe.db.commit()
                 tx.status = "Completed"
         elif remote_status in ("failed", "cancelled", "expired"):
             frappe.db.set_value("Payment Transaction", tx.name, "status", "Failed")

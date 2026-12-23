@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { checkPaymentStatus, getCourseDetail } from '@/api/client';
 import type { Course, PaymentTransaction } from '@/types';
 import {
@@ -9,7 +9,7 @@ import {
   formatDate,
   cn,
 } from '@/lib/utils';
-import { CheckCircle, BookOpen, LayoutDashboard, Loader2 } from 'lucide-react';
+import { CheckCircle, BookOpen, Clock, LayoutDashboard, Loader2, XCircle } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -17,13 +17,24 @@ import { CheckCircle, BookOpen, LayoutDashboard, Loader2 } from 'lucide-react';
 
 const BUNDLE_ID = 'all-courses-bundle';
 const BUNDLE_PREFIX = 'bundle:';
+const POLL_INTERVAL_MS = 4_000;
+const POLL_WINDOW_MS = 60_000;
+
+type PaymentState = 'confirming' | 'completed' | 'failed' | 'unconfirmed';
 
 // ---------------------------------------------------------------------------
 // Main Page
 // ---------------------------------------------------------------------------
 
 export default function PaymentSuccess() {
-  const [searchParams] = useSearchParams();
+  const { search } = useLocation();
+  const queryClient = useQueryClient();
+
+  // Chapa HTML-escapes the return URL, so its separators arrive as "&amp;".
+  const searchParams = useMemo(
+    () => new URLSearchParams(search.replace(/&amp;/g, '&')),
+    [search]
+  );
 
   const courseId = searchParams.get('course') || '';
   const transactionId = searchParams.get('transaction') || '';
@@ -42,11 +53,19 @@ export default function PaymentSuccess() {
   // Data fetching
   // ---------------------------------------------------------------------------
 
-  const { data: transactionData, isLoading: txLoading } = useQuery({
+  // Being sent back here does not prove the payment went through, so ask the
+  // backend, which checks with the provider and unlocks the course if it did.
+  const [timedOut, setTimedOut] = useState(false);
+
+  const { data: transactionData, refetch } = useQuery({
     queryKey: ['paymentStatus', transactionId],
     queryFn: () => checkPaymentStatus(transactionId),
     enabled: !!transactionId,
-    staleTime: 60 * 1000,
+    staleTime: 0,
+    refetchInterval: (query) => {
+      const status = (query.state.data as Partial<PaymentTransaction> | undefined)?.status;
+      return timedOut || status === 'Completed' || status === 'Failed' ? false : POLL_INTERVAL_MS;
+    },
   });
 
   const { data: courseData } = useQuery({
@@ -57,6 +76,23 @@ export default function PaymentSuccess() {
 
   const transaction = transactionData as Partial<PaymentTransaction> | undefined;
   const course = courseData as Course | undefined;
+
+  let state: PaymentState = 'confirming';
+  if (transaction?.status === 'Completed') state = 'completed';
+  else if (transaction?.status === 'Failed') state = 'failed';
+  else if (!transactionId || timedOut) state = 'unconfirmed';
+
+  useEffect(() => {
+    if (state !== 'confirming') return;
+    const timer = setTimeout(() => setTimedOut(true), POLL_WINDOW_MS);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  useEffect(() => {
+    if (state !== 'completed') return;
+    void queryClient.invalidateQueries({ queryKey: ['courseAccess'] });
+    void queryClient.invalidateQueries({ queryKey: ['enrolledCourses'] });
+  }, [state, queryClient]);
 
   // ---------------------------------------------------------------------------
   // Derived values
@@ -117,37 +153,48 @@ export default function PaymentSuccess() {
         <div className="flex justify-center mb-6">
           <div
             className={cn(
-              'w-20 h-20 rounded-full bg-green-100 flex items-center justify-center transition-transform duration-700 ease-out',
+              'w-20 h-20 rounded-full flex items-center justify-center transition-transform duration-700 ease-out',
+              state === 'completed' ? 'bg-green-100' : state === 'failed' ? 'bg-red-100' : 'bg-amber-100',
               visible ? 'scale-100' : 'scale-0'
             )}
           >
-            <CheckCircle className="w-10 h-10 text-green-500" />
+            {state === 'completed' && <CheckCircle className="w-10 h-10 text-green-500" />}
+            {state === 'failed' && <XCircle className="w-10 h-10 text-red-500" />}
+            {state === 'confirming' && <Loader2 className="w-10 h-10 text-amber-600 animate-spin" />}
+            {state === 'unconfirmed' && <Clock className="w-10 h-10 text-amber-600" />}
           </div>
         </div>
 
         {/* Heading */}
         <h1 className="font-heading text-2xl font-bold text-dark text-center mb-2">
-          Payment Successful!
+          {state === 'completed' && 'Payment Successful!'}
+          {state === 'confirming' && 'Confirming your payment…'}
+          {state === 'unconfirmed' && "We haven't confirmed your payment yet"}
+          {state === 'failed' && 'Payment not completed'}
         </h1>
-        <p className="text-gray-500 text-center text-sm mb-8">
-          You now have 30-day access to{' '}
-          <span className="font-medium text-dark">{courseTitle}</span>
+        <p role="status" className="text-gray-500 text-center text-sm mb-8">
+          {state === 'completed' && (
+            <>
+              You now have 30-day access to{' '}
+              <span className="font-medium text-dark">{courseTitle}</span>
+            </>
+          )}
+          {state === 'confirming' && 'This usually takes a few seconds. Please keep this page open.'}
+          {state === 'unconfirmed' &&
+            "If you've paid, please don't pay again. Check again in a few minutes, or contact support if your course stays locked."}
+          {state === 'failed' && 'Your course has not been unlocked. You can try the payment again.'}
         </p>
 
-        {/* Transaction details card */}
-        <div
-          className={cn(
-            'bg-white rounded-xl border border-gray-100 p-5 mb-6 transition-all duration-500 delay-200 ease-out',
-            visible
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-4'
-          )}
-        >
-          {txLoading ? (
-            <div className="flex items-center justify-center py-6">
-              <Loader2 className="w-6 h-6 text-gray-400 animate-spin" />
-            </div>
-          ) : (
+        {/* Transaction details card, once confirmed */}
+        {state === 'completed' && (
+          <div
+            className={cn(
+              'bg-white rounded-xl border border-gray-100 p-5 mb-6 transition-all duration-500 delay-200 ease-out',
+              visible
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 translate-y-4'
+            )}
+          >
             <div className="space-y-3">
               {/* Transaction ID */}
               {(transactionId || transaction?.transaction_id) && (
@@ -191,8 +238,8 @@ export default function PaymentSuccess() {
                 </div>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* CTA Buttons */}
         <div
@@ -203,7 +250,25 @@ export default function PaymentSuccess() {
               : 'opacity-0 translate-y-4'
           )}
         >
-          {isBundle ? (
+          {state === 'failed' && courseId ? (
+            <Link
+              to={`/payment/${courseId}`}
+              className="w-full sm:flex-1 py-3 bg-dark text-white rounded-lg text-sm font-medium text-center hover:bg-primary/90 transition-colors"
+            >
+              Try Again
+            </Link>
+          ) : state === 'unconfirmed' && transactionId ? (
+            <button
+              type="button"
+              onClick={() => {
+                setTimedOut(false);
+                void refetch();
+              }}
+              className="w-full sm:flex-1 py-3 bg-dark text-white rounded-lg text-sm font-medium text-center hover:bg-primary/90 transition-colors"
+            >
+              Check Again
+            </button>
+          ) : state !== 'completed' ? null : isBundle ? (
             <Link
               to="/my-courses"
               className="w-full sm:flex-1 py-3 bg-dark text-white rounded-lg text-sm font-medium text-center hover:bg-primary/90 transition-colors inline-flex items-center justify-center gap-2"
