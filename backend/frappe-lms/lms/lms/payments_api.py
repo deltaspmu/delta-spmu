@@ -901,6 +901,9 @@ def check_payment_status(transaction_id):
                     tx.status = "Failed"
             if amount_ok:
                 _process_successful_payment(tx.name)
+                # Frappe rolls back at the end of a GET request, which would
+                # drop the SMS and Telegram receipts queued for after commit.
+                frappe.db.commit()
                 tx.status = "Completed"
         elif remote_status in ("failed", "cancelled", "expired"):
             frappe.db.set_value("Payment Transaction", tx.name, "status", "Failed")
