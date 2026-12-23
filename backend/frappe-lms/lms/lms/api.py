@@ -2697,6 +2697,8 @@ def delete_user_account():
                 "first_name": "Deleted",
                 "last_name": "User",
                 "full_name": anon_name,
+                "email": anon_email,
+                "username": None,
                 "bio": "",
                 "location": "",
                 "phone": "",
@@ -2758,17 +2760,23 @@ def delete_user_account():
         for cert in certificates:
             frappe.db.delete("LMS Certificate", cert["name"])
 
-        # 6. Remove notification preferences / user settings
-        user_settings = frappe.get_all(
-            "User Settings",
+        # 6. Remove user settings (a raw Frappe table, not a DocType)
+        frappe.db.delete("__UserSettings", {"user": user})
+
+        # 7. Remove the Contact that Frappe creates for each user (it copies
+        #    the name, email and phone)
+        contacts = frappe.get_all(
+            "Contact",
             filters={"user": user},
             fields=["name"],
             limit_page_length=0,
         )
-        for us in user_settings:
-            frappe.db.delete("User Settings", us["name"])
+        for contact in contacts:
+            frappe.db.delete("Contact Email", {"parent": contact["name"]})
+            frappe.db.delete("Contact Phone", {"parent": contact["name"]})
+            frappe.db.delete("Contact", contact["name"])
 
-        # 7. Log the deletion for audit
+        # 8. Log the deletion for audit
         frappe.log_error(
             message=f"User account deleted and anonymized: {user} -> {anon_email}",
             title="GDPR Account Deletion",
