@@ -239,6 +239,9 @@ def _process_successful_payment(transaction_name):
         transaction_name,
         ["name", "user", "course", "bundle", "bundle_courses_snapshot", "course_title", "transaction_id", "amount", "currency", "status"],
         as_dict=True,
+        # The provider's webhook and the success page can confirm the same
+        # payment together. Lock the row so only one of them processes it.
+        for_update=True,
     )
 
     if not tx:
