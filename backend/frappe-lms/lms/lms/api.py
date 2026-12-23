@@ -255,6 +255,9 @@ def get_user_info():
                 "enrolled_courses_count": enrolled_count,
                 "completed_courses_count": completed_count,
                 "user_image": user_data.get("user_image") or get_gravatar(user),
+                "notification_preferences": _parse_json_param(
+                    frappe.defaults.get_user_default("notification_preferences", user)
+                ) or {},
             }
         )
 
@@ -2562,7 +2565,7 @@ def update_notification_preferences(prefs=None):
     """
     Save the user's notification preference settings.
 
-    Stores preferences in the User Settings doctype as a JSON blob.
+    Stores preferences as a JSON user default; get_user_info returns them.
     Supports toggles for email, push, in-app notification channels
     and per-category settings (enrollment, completion, review, etc.).
 
@@ -2585,6 +2588,8 @@ def update_notification_preferences(prefs=None):
 
         allowed_keys = {
             "email_notifications",
+            "course_updates",
+            "promotional_emails",
             "push_notifications",
             "in_app_notifications",
             "enrollment_alerts",
@@ -2607,37 +2612,9 @@ def update_notification_preferences(prefs=None):
                 frappe.ValidationError,
             )
 
-        # Store in User Settings as JSON
-        existing = frappe.db.get_value(
-            "User Settings",
-            {"user": user},
-            "name",
+        frappe.defaults.set_user_default(
+            "notification_preferences", json.dumps(clean_prefs), user
         )
-
-        prefs_json = json.dumps(clean_prefs)
-
-        if existing:
-            frappe.db.set_value(
-                "User Settings",
-                existing,
-                "notification_preferences",
-                prefs_json,
-            )
-        else:
-            try:
-                settings = frappe.get_doc(
-                    {
-                        "doctype": "User Settings",
-                        "user": user,
-                        "notification_preferences": prefs_json,
-                    }
-                )
-                settings.insert(ignore_permissions=True)
-            except Exception:
-                # Fallback: store directly on user meta
-                frappe.db.set_value(
-                    "User", user, "notification_preferences", prefs_json
-                )
 
         frappe.db.commit()
 
@@ -2730,6 +2707,8 @@ def delete_user_account():
         )
         for pr in progress_records:
             frappe.db.delete("LMS Course Progress", pr["name"])
+
+        frappe.defaults.clear_user_default("notification_preferences", user)
 
         # 4. Anonymize reviews (keep the rating data, remove identity)
         reviews = frappe.get_all(
