@@ -13,6 +13,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
 import { trackPageView } from './lib/analytics';
+import { getReturnPath } from './lib/returnTo';
 
 // ---------------------------------------------------------------------------
 // Query client
@@ -145,10 +146,11 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 
 function PublicRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
 
   if (isLoading) return <LoadingFallback />;
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={getReturnPath(location.state)} replace />;
   }
   return <>{children}</>;
 }

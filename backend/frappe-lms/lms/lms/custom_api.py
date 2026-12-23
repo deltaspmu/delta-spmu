@@ -1000,6 +1000,9 @@ def check_and_generate_certificate(course, member=None):
     except Exception:
         frappe.log_error(frappe.get_traceback(), "telegram_enqueue_failed")
 
+    from lms.lms.phone_auth import enqueue_sms
+    enqueue_sms("notify_certificate", member=member, course_title=ct)
+
     return {"eligible": True, "certificate_name": cert.name, "certificate_id": cid,
             "course": course, "course_title": ct, "member": member,
             "member_name": mn, "issue_date": str(cert.issue_date), "course_price": cp}

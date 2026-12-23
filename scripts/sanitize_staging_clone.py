@@ -62,6 +62,7 @@ def sanitize_users() -> dict[str, str]:
             "full_name": f"Dev User {index:04d}",
             "phone": None,
             "mobile_no": None,
+            "verified_phone": None,
             "location": "",
             "bio": "",
             "user_image": "",

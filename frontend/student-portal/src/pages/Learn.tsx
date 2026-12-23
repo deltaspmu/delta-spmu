@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import InstructionLanguageToggle from '@/components/InstructionLanguageToggle';
+import { displayContact } from '@/lib/contact';
 import { useContentLang } from '@/lib/contentLanguage';
 import { hasAmharic, loc } from '@/lib/localize';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -752,7 +753,7 @@ export default function Learn() {
                   }}
                   completionThreshold={0.9}
                 />
-                {user?.email && <VideoWatermark email={user.email} />}
+                {user && <VideoWatermark contact={displayContact(user)} />}
               </div>
             ) : (
               <div className="bg-gradient-to-br from-primary-light/30 to-alabaster border border-primary/20 rounded-xl p-5 sm:p-6 flex items-center gap-4">
