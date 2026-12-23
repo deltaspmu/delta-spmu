@@ -53,7 +53,8 @@ api.interceptors.request.use(async (config) => {
 // Login/logout start a new session, so the cached token is dead. Priming a
 // fresh one immediately also makes Frappe *enforce* CSRF: it skips the check
 // while a session has no token of its own.
-const SESSION_CHANGE = /\/api\/method\/(login|logout)$/;
+const SESSION_CHANGE =
+  /\/api\/method\/(login|logout|lms\.lms\.phone_auth\.(verify_code|complete_signup))$/;
 
 // ---------------------------------------------------------------------------
 // Session expiry handler — redirect to login on 401
@@ -107,6 +108,38 @@ export const signUp = (
       phone,
     })
     .then(unwrap);
+
+// Phone login. Expected failures come back as { ok: false, error: <code> }.
+export interface PhoneAuthResult {
+  ok: boolean;
+  error?: string;
+  retry_after?: number;
+  resend_after?: number;
+  status?: 'logged_in' | 'new_number';
+  ticket?: string;
+  existing_account?: boolean;
+}
+
+const phoneAuth = (method: string, data: Record<string, string>) =>
+  api
+    .post(`/api/method/lms.lms.phone_auth.${method}`, data)
+    .then(unwrap) as Promise<PhoneAuthResult>;
+
+export const getPhoneAuthConfig = () =>
+  api.get('/api/method/lms.lms.phone_auth.get_config').then(unwrap) as Promise<{
+    enabled: boolean;
+  }>;
+
+export const requestPhoneCode = (phone: string) => phoneAuth('request_code', { phone });
+
+export const verifyPhoneCode = (phone: string, code: string) =>
+  phoneAuth('verify_code', { phone, code });
+
+export const completePhoneSignup = (ticket: string, fullName: string) =>
+  phoneAuth('complete_signup', { ticket, full_name: fullName });
+
+export const linkPhone = (proof: { phone: string; code: string } | { ticket: string }) =>
+  phoneAuth('link_phone', proof);
 
 export const forgotPassword = (email: string) =>
   api

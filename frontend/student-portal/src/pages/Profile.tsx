@@ -14,7 +14,10 @@ import {
   disconnectTelegram,
 } from '@/api/client';
 import { formatDate, cn } from '@/lib/utils';
+import { displayContact } from '@/lib/contact';
+import { usePhoneAuthEnabled } from '@/hooks/usePhoneAuthEnabled';
 import Avatar from '@/components/Avatar';
+import PhoneAuthForm from '@/components/PhoneAuthForm';
 import {
   Camera,
   Save,
@@ -27,6 +30,7 @@ import {
   Loader2,
   User,
   Mail,
+  Phone,
   Calendar,
   Send,
 } from 'lucide-react';
@@ -233,6 +237,53 @@ function TelegramSection({
             )}
             {t('pages:profile.telegramConnect', 'Connect Telegram')}
           </button>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phone login section (hidden until phone login is enabled)
+// ---------------------------------------------------------------------------
+
+function PhoneLoginSection({
+  showToast,
+}: {
+  showToast: (message: string, type?: 'success' | 'error') => void;
+}) {
+  const { t } = useTranslation('pages');
+  const { user, refreshUser } = useAuth();
+  const { enabled } = usePhoneAuthEnabled();
+  const [editing, setEditing] = useState(false);
+
+  if (!enabled || !user) return null;
+
+  return (
+    <Section title={t('phone_auth.link_title')} icon={<Phone className="w-5 h-5" />}>
+      {user.verified_phone && !editing ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-dark">
+            {t('phone_auth.linked', { phone: user.verified_phone })}
+          </p>
+          <button
+            onClick={() => setEditing(true)}
+            className="text-sm font-medium text-primary-dark hover:text-dark"
+          >
+            {t('phone_auth.link_change')}
+          </button>
+        </div>
+      ) : (
+        <div className="max-w-md space-y-4">
+          <p className="text-sm text-gray-600">{t('phone_auth.link_description')}</p>
+          <PhoneAuthForm
+            purpose="link"
+            onDone={async () => {
+              await refreshUser();
+              setEditing(false);
+              showToast(t('phone_auth.link_done'));
+            }}
+          />
         </div>
       )}
     </Section>
@@ -455,8 +506,12 @@ export default function Profile() {
 
               <div className="space-y-2 mt-4 text-left">
                 <div className="flex items-center gap-2 text-sm text-gray-500">
-                  <Mail className="w-4 h-4 text-gray-400" />
-                  <span className="truncate">{user.email}</span>
+                  {user.phone_only ? (
+                    <Phone className="w-4 h-4 text-gray-400" />
+                  ) : (
+                    <Mail className="w-4 h-4 text-gray-400" />
+                  )}
+                  <span className="truncate">{displayContact(user)}</span>
                 </div>
                 {user.creation && (
                   <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -533,131 +588,138 @@ export default function Profile() {
               </div>
             </Section>
 
-            {/* Change Password */}
-            <Section
-              title={t('pages:profile.changePassword', 'Change Password')}
-              icon={<Lock className="w-5 h-5" />}
-            >
-              <div className="space-y-4 max-w-md">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {t('pages:profile.currentPassword', 'Current Password')}
-                  </label>
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {t('pages:profile.newPassword', 'New Password')}
-                  </label>
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {t('pages:profile.confirmPassword', 'Confirm New Password')}
-                  </label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-                  />
-                </div>
-                {passwordError && (
-                  <p className="text-sm text-red-500">{passwordError}</p>
-                )}
-                <div className="flex justify-end">
-                  <button
-                    onClick={handleChangePassword}
-                    disabled={
-                      changePasswordMutation.isPending ||
-                      !currentPassword ||
-                      !newPassword ||
-                      !confirmPassword
-                    }
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-dark text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50"
-                  >
-                    {changePasswordMutation.isPending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Lock className="w-4 h-4" />
-                    )}
-                    {t('pages:profile.updatePassword', 'Update Password')}
-                  </button>
-                </div>
-              </div>
-            </Section>
-
-            {/* Notification Preferences */}
-            <Section
-              title={t('pages:profile.notifications', 'Notification Preferences')}
-              icon={<Bell className="w-5 h-5" />}
-            >
-              <div className="space-y-4">
-                {[
-                  {
-                    key: 'email_notifications',
-                    label: t('pages:profile.emailNotifications', 'Email Notifications'),
-                    desc: t('pages:profile.emailNotificationsDesc', 'Receive email notifications for important updates'),
-                    value: emailNotifications,
-                    setter: setEmailNotifications,
-                  },
-                  {
-                    key: 'course_updates',
-                    label: t('pages:profile.courseUpdates', 'Course Updates'),
-                    desc: t('pages:profile.courseUpdatesDesc', 'Get notified when your registered courses are updated'),
-                    value: courseUpdates,
-                    setter: setCourseUpdates,
-                  },
-                  {
-                    key: 'promotional_emails',
-                    label: t('pages:profile.promotionalEmails', 'Promotional Emails'),
-                    desc: t('pages:profile.promotionalEmailsDesc', 'Receive offers and promotional content'),
-                    value: promotionalEmails,
-                    setter: setPromotionalEmails,
-                  },
-                ].map((pref) => (
-                  <div
-                    key={pref.key}
-                    className="flex items-center justify-between py-2"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-dark">{pref.label}</p>
-                      <p className="text-xs text-gray-500">{pref.desc}</p>
-                    </div>
+            {/* Change Password (needs a real email address) */}
+            {!user.phone_only && (
+              <Section
+                title={t('pages:profile.changePassword', 'Change Password')}
+                icon={<Lock className="w-5 h-5" />}
+              >
+                <div className="space-y-4 max-w-md">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      {t('pages:profile.currentPassword', 'Current Password')}
+                    </label>
+                    <input
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      {t('pages:profile.newPassword', 'New Password')}
+                    </label>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      {t('pages:profile.confirmPassword', 'Confirm New Password')}
+                    </label>
+                    <input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+                    />
+                  </div>
+                  {passwordError && (
+                    <p className="text-sm text-red-500">{passwordError}</p>
+                  )}
+                  <div className="flex justify-end">
                     <button
-                      onClick={() =>
-                        handleToggleNotification(pref.key, !pref.value, pref.setter)
+                      onClick={handleChangePassword}
+                      disabled={
+                        changePasswordMutation.isPending ||
+                        !currentPassword ||
+                        !newPassword ||
+                        !confirmPassword
                       }
-                      className={cn(
-                        'relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0',
-                        pref.value ? 'bg-primary' : 'bg-gray-300'
-                      )}
-                      role="switch"
-                      aria-checked={pref.value}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-dark text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50"
                     >
-                      <span
-                        className={cn(
-                          'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 flex items-center justify-center',
-                          pref.value && 'translate-x-5'
-                        )}
-                      >
-                        {pref.value && <Check className="w-3 h-3 text-primary" />}
-                      </span>
+                      {changePasswordMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Lock className="w-4 h-4" />
+                      )}
+                      {t('pages:profile.updatePassword', 'Update Password')}
                     </button>
                   </div>
-                ))}
-              </div>
-            </Section>
+                </div>
+              </Section>
+            )}
+
+            {/* Notification Preferences (needs a real email address) */}
+            {!user.phone_only && (
+              <Section
+                title={t('pages:profile.notifications', 'Notification Preferences')}
+                icon={<Bell className="w-5 h-5" />}
+              >
+                <div className="space-y-4">
+                  {[
+                    {
+                      key: 'email_notifications',
+                      label: t('pages:profile.emailNotifications', 'Email Notifications'),
+                      desc: t('pages:profile.emailNotificationsDesc', 'Receive email notifications for important updates'),
+                      value: emailNotifications,
+                      setter: setEmailNotifications,
+                    },
+                    {
+                      key: 'course_updates',
+                      label: t('pages:profile.courseUpdates', 'Course Updates'),
+                      desc: t('pages:profile.courseUpdatesDesc', 'Get notified when your registered courses are updated'),
+                      value: courseUpdates,
+                      setter: setCourseUpdates,
+                    },
+                    {
+                      key: 'promotional_emails',
+                      label: t('pages:profile.promotionalEmails', 'Promotional Emails'),
+                      desc: t('pages:profile.promotionalEmailsDesc', 'Receive offers and promotional content'),
+                      value: promotionalEmails,
+                      setter: setPromotionalEmails,
+                    },
+                  ].map((pref) => (
+                    <div
+                      key={pref.key}
+                      className="flex items-center justify-between py-2"
+                    >
+                      <div>
+                        <p className="text-sm font-medium text-dark">{pref.label}</p>
+                        <p className="text-xs text-gray-500">{pref.desc}</p>
+                      </div>
+                      <button
+                        onClick={() =>
+                          handleToggleNotification(pref.key, !pref.value, pref.setter)
+                        }
+                        className={cn(
+                          'relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0',
+                          pref.value ? 'bg-primary' : 'bg-gray-300'
+                        )}
+                        role="switch"
+                        aria-checked={pref.value}
+                      >
+                        <span
+                          className={cn(
+                            'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 flex items-center justify-center',
+                            pref.value && 'translate-x-5'
+                          )}
+                        >
+                          {pref.value && <Check className="w-3 h-3 text-primary" />}
+                        </span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </Section>
+            )}
+
+            {/* Phone login (renders nothing until it is enabled) */}
+            <PhoneLoginSection showToast={showToast} />
 
             {/* Telegram (renders nothing until the integration is enabled) */}
             <TelegramSection showToast={showToast} />

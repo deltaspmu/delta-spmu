@@ -215,6 +215,7 @@ def get_user_info():
                 "location",
                 "phone",
                 "mobile_no",
+                "verified_phone",
                 "birth_date",
                 "gender",
                 "language",
@@ -227,6 +228,11 @@ def get_user_info():
 
         if not user_data:
             frappe.throw(_("User record not found."), frappe.DoesNotExistError)
+
+        from lms.lms.phone_auth import is_placeholder_email
+
+        # The portal shows the number instead of the placeholder address.
+        user_data["phone_only"] = is_placeholder_email(user_data.email)
 
         roles = frappe.get_roles(user)
 
@@ -2050,6 +2056,10 @@ def _maybe_generate_certificate(user, course, enrollment_name):
         except Exception:
             frappe.log_error(frappe.get_traceback(), "telegram_enqueue_failed")
 
+        from lms.lms.phone_auth import enqueue_sms
+        enqueue_sms("notify_certificate", member=user,
+                    course_title=frappe.db.get_value("LMS Course", course, "title") or course)
+
     except Exception:
         frappe.log_error(frappe.get_traceback(), "Certificate generation failed")
 
@@ -2690,7 +2700,10 @@ def delete_user_account():
                 "bio": "",
                 "location": "",
                 "phone": "",
-                "mobile_no": "",
+                # Unique columns: NULL, not "", or a second deletion collides.
+                "mobile_no": None,
+                "verified_phone": None,
+                "verified_phone_on": None,
                 "birth_date": None,
                 "user_image": "",
                 "interest": "",

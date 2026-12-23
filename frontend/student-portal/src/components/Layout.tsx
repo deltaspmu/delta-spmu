@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { displayContact } from '@/lib/contact';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -211,7 +212,7 @@ export default function Layout({ children, showFooter = true }: LayoutProps) {
                     <p className="truncate text-sm font-semibold text-dark">
                       {user.full_name}
                     </p>
-                    <p className="truncate text-xs text-dark-light">{user.email}</p>
+                    <p className="truncate text-xs text-dark-light">{displayContact(user)}</p>
                   </div>
 
                   <Link
@@ -261,12 +262,14 @@ export default function Layout({ children, showFooter = true }: LayoutProps) {
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 to="/login"
+                state={{ from: location }}
                 className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-dark transition-colors hover:bg-primary-light/30 sm:px-4 md:border-transparent md:font-medium md:text-dark-light md:hover:text-dark"
               >
                 {t('auth.login')}
               </Link>
               <Link
                 to="/register"
+                state={{ from: location }}
                 className="whitespace-nowrap rounded-lg bg-dark px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-dark-light sm:px-4 md:font-medium"
               >
                 {t('auth.register')}
@@ -339,7 +342,7 @@ export default function Layout({ children, showFooter = true }: LayoutProps) {
                   <p className="truncate text-sm font-semibold text-dark">
                     {user.full_name}
                   </p>
-                  <p className="truncate text-xs text-dark-light">{user.email}</p>
+                  <p className="truncate text-xs text-dark-light">{displayContact(user)}</p>
                 </div>
               </div>
             )}
@@ -408,12 +411,14 @@ export default function Layout({ children, showFooter = true }: LayoutProps) {
               <div className="space-y-2">
                 <Link
                   to="/login"
+                  state={{ from: location }}
                   className="block w-full rounded-lg border border-gray-200 px-4 py-2.5 text-center text-sm font-medium text-dark transition-colors hover:bg-alabaster"
                 >
                   {t('auth.login')}
                 </Link>
                 <Link
                   to="/register"
+                  state={{ from: location }}
                   className="block w-full rounded-lg bg-dark px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-dark-light"
                 >
                   {t('auth.register')}

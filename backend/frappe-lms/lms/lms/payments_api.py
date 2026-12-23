@@ -299,6 +299,11 @@ def _process_successful_payment(transaction_name):
     except Exception:
         frappe.log_error(title="Telegram enqueue failed", message=frappe.get_traceback())
 
+    # SMS receipt for students who signed up by phone and have no email.
+    from lms.lms.phone_auth import enqueue_sms
+
+    enqueue_sms("notify_payment", transaction_name=transaction_name)
+
     return True
 
 
