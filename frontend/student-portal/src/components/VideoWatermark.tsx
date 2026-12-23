@@ -1,11 +1,11 @@
 import { cn } from '@/lib/utils';
 
 interface VideoWatermarkProps {
-  email: string;
+  contact: string;
   className?: string;
 }
 
-export default function VideoWatermark({ email, className }: VideoWatermarkProps) {
+export default function VideoWatermark({ contact, className }: VideoWatermarkProps) {
   return (
     <div
       className={cn(
@@ -14,10 +14,10 @@ export default function VideoWatermark({ email, className }: VideoWatermarkProps
       )}
     >
       <span className="absolute top-4 right-4 text-white/20 text-sm -rotate-12">
-        {email}
+        {contact}
       </span>
       <span className="absolute bottom-4 left-4 text-white/20 text-sm -rotate-12">
-        {email}
+        {contact}
       </span>
     </div>
   );

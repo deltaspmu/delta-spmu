@@ -134,6 +134,9 @@ def run():
         _ensure("Payment Transaction", PAYMENT_TRANSACTION_FIELDS, is_submittable=0, autoname="hash"),
         _ensure("Course Access", COURSE_ACCESS_FIELDS, is_submittable=1, autoname="format:CA-{user}-{course}"),
     ]
+    from lms.lms.phone_auth import setup_fields
+
+    setup_fields()
     frappe.db.commit()
     for r in results:
         print(r)

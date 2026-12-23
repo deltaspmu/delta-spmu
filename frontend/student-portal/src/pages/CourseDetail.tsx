@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import DOMPurify from 'dompurify';
 import {
@@ -298,6 +298,7 @@ function ReviewCard({ review }: { review: Review }) {
 export default function CourseDetail() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuth();
   const { toggleWishlist, isInWishlist } = useWishlist();
@@ -469,7 +470,9 @@ export default function CourseDetail() {
     ctaDisabled = true;
   } else if (!isAuthenticated) {
     ctaLabel = 'Log in to Register';
-    ctaAction = () => navigate('/login');
+    // Come back here afterwards: the button then offers to buy, or to continue
+    // if they already own the course.
+    ctaAction = () => navigate('/login', { state: { from: location } });
   } else {
     ctaLabel = `Buy Now \u2014 ${formatPrice(priceInfo.final_price, priceInfo.currency)}`;
     ctaAction = () => navigate(`/payment/${courseId}`);

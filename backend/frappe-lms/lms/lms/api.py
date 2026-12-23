@@ -215,6 +215,7 @@ def get_user_info():
                 "location",
                 "phone",
                 "mobile_no",
+                "verified_phone",
                 "birth_date",
                 "gender",
                 "language",
@@ -227,6 +228,11 @@ def get_user_info():
 
         if not user_data:
             frappe.throw(_("User record not found."), frappe.DoesNotExistError)
+
+        from lms.lms.phone_auth import is_placeholder_email
+
+        # The portal shows the number instead of the placeholder address.
+        user_data["phone_only"] = is_placeholder_email(user_data.email)
 
         roles = frappe.get_roles(user)
 
@@ -249,6 +255,9 @@ def get_user_info():
                 "enrolled_courses_count": enrolled_count,
                 "completed_courses_count": completed_count,
                 "user_image": user_data.get("user_image") or get_gravatar(user),
+                "notification_preferences": _parse_json_param(
+                    frappe.defaults.get_user_default("notification_preferences", user)
+                ) or {},
             }
         )
 
@@ -2050,6 +2059,10 @@ def _maybe_generate_certificate(user, course, enrollment_name):
         except Exception:
             frappe.log_error(frappe.get_traceback(), "telegram_enqueue_failed")
 
+        from lms.lms.phone_auth import enqueue_sms
+        enqueue_sms("notify_certificate", member=user,
+                    course_title=frappe.db.get_value("LMS Course", course, "title") or course)
+
     except Exception:
         frappe.log_error(frappe.get_traceback(), "Certificate generation failed")
 
@@ -2552,7 +2565,7 @@ def update_notification_preferences(prefs=None):
     """
     Save the user's notification preference settings.
 
-    Stores preferences in the User Settings doctype as a JSON blob.
+    Stores preferences as a JSON user default; get_user_info returns them.
     Supports toggles for email, push, in-app notification channels
     and per-category settings (enrollment, completion, review, etc.).
 
@@ -2575,6 +2588,8 @@ def update_notification_preferences(prefs=None):
 
         allowed_keys = {
             "email_notifications",
+            "course_updates",
+            "promotional_emails",
             "push_notifications",
             "in_app_notifications",
             "enrollment_alerts",
@@ -2597,37 +2612,9 @@ def update_notification_preferences(prefs=None):
                 frappe.ValidationError,
             )
 
-        # Store in User Settings as JSON
-        existing = frappe.db.get_value(
-            "User Settings",
-            {"user": user},
-            "name",
+        frappe.defaults.set_user_default(
+            "notification_preferences", json.dumps(clean_prefs), user
         )
-
-        prefs_json = json.dumps(clean_prefs)
-
-        if existing:
-            frappe.db.set_value(
-                "User Settings",
-                existing,
-                "notification_preferences",
-                prefs_json,
-            )
-        else:
-            try:
-                settings = frappe.get_doc(
-                    {
-                        "doctype": "User Settings",
-                        "user": user,
-                        "notification_preferences": prefs_json,
-                    }
-                )
-                settings.insert(ignore_permissions=True)
-            except Exception:
-                # Fallback: store directly on user meta
-                frappe.db.set_value(
-                    "User", user, "notification_preferences", prefs_json
-                )
 
         frappe.db.commit()
 
@@ -2644,6 +2631,132 @@ def update_notification_preferences(prefs=None):
 # 21. delete_user_account  (authenticated)
 # ---------------------------------------------------------------------------
 
+# Optional profile and credential columns on User, cleared on deletion. Some come
+# from custom fields, so each is checked against the site's schema before use.
+_PERSONAL_USER_FIELDS = (
+    "middle_name", "gender", "country", "city", "headline", "profession",
+    "college", "branch", "user_category", "cover_image", "banner_image",
+    "linkedin", "github", "twitter", "medium", "email_signature",
+    "open_to", "preferred_location", "dream_companies", "attire",
+    "collaboration", "role", "location_preference", "time", "company_type",
+    "telegram_chat_id", "telegram_username", "telegram_linked_on",
+    "api_key", "api_secret", "reset_password_key",
+    "last_reset_password_key_generated_on", "restrict_ip", "last_ip",
+)
+
+
+def _delete_user_records(user):
+    """Delete the login, activity and profile rows kept about *user*."""
+    for df in frappe.get_meta("User").get_table_fields():
+        frappe.db.delete(df.options, {"parent": user, "parenttype": "User"})
+
+    for doctype, filters in (
+        ("__Auth", {"doctype": "User", "name": user}),
+        ("DefaultValue", {"parent": user}),
+        ("Activity Log", {"user": user}),
+        ("Activity Log", {"reference_doctype": "User", "reference_name": user}),
+        ("Version", {"ref_doctype": "User", "docname": user}),
+        ("DocShare", {"user": user}),
+        ("DocShare", {"share_doctype": "User", "share_name": user}),
+        ("Notification Log", {"for_user": user}),
+        ("Notification Settings", {"name": user}),
+        ("Comment", {"comment_email": user}),
+    ):
+        frappe.db.delete(doctype, filters)
+
+
+def _rename_user_record(user, new_name):
+    """Give a User row a new primary key and repoint everything linked to it.
+
+    These are the steps of ``frappe.rename_doc`` without its site-wide
+    ``clear_cache()``, which would also drop every rate-limit counter and
+    pending login code. Delete the user's Sessions and Notification Settings
+    first: ``after_rename`` commits, or calls ``rename_doc``, if it finds any.
+    """
+    from frappe.model.rename_doc import (
+        get_link_fields,
+        rename_dynamic_links,
+        rename_parent_and_child,
+        update_attachments,
+        update_link_field_values,
+    )
+
+    rename_parent_and_child("User", user, new_name, frappe.get_meta("User"))
+    update_link_field_values(get_link_fields("User"), user, new_name, "User")
+    rename_dynamic_links("User", user, new_name)
+    update_attachments("User", user, new_name)
+    # Sets email to the new name, and owner / modified_by in every table.
+    frappe.get_doc("User", new_name).run_method("after_rename", user, new_name, False)
+    frappe.db.set_value("User", new_name, "modified_by", new_name, update_modified=False)
+
+    # Course Access is named CA-<user>-<course>. Under the old name it would
+    # collide when a new account with this email buys the same course.
+    for access in frappe.get_all("Course Access", filters={"user": new_name}, pluck="name"):
+        new_access = access.replace(user, new_name)
+        if new_access == access:
+            continue
+        for doctype, field, filters in (
+            ("Course Access", "name", {"name": access}),
+            ("Course Access", "amended_from", {"amended_from": access}),
+            ("Comment", "reference_name",
+             {"reference_doctype": "Course Access", "reference_name": access}),
+            ("Version", "docname", {"ref_doctype": "Course Access", "docname": access}),
+        ):
+            frappe.db.set_value(doctype, filters, field, new_access, update_modified=False)
+
+
+def _refresh_copied_user_fields(user):
+    """Rewrite columns that hold a copy of *user*'s name, username or photo.
+
+    Many doctypes copy these from User through ``fetch_from`` (for example
+    ``member_name``) when a row is saved, so changing User does not reach them.
+    """
+    from frappe.model.rename_doc import get_link_fields
+
+    links = {
+        (link["parent"], link["fieldname"])
+        for link in get_link_fields("User") if not link["issingle"]
+    }
+    filters = {"fetch_from": ["like", "%.%"]}
+    fetched = [
+        (row.parent, row.fieldname, row.fetch_from)
+        for row in frappe.get_all(
+            "DocField", filters=filters, fields=["parent", "fieldname", "fetch_from"])
+    ] + [
+        (row.dt, row.fieldname, row.fetch_from)
+        for row in frappe.get_all(
+            "Custom Field", filters=filters, fields=["dt", "fieldname", "fetch_from"])
+    ]
+    for doctype, fieldname, fetch_from in fetched:
+        link_field, source = (part.strip() for part in fetch_from.split(".", 1))
+        if (doctype, link_field) not in links:
+            continue
+        if not (frappe.db.has_column(doctype, fieldname) and frappe.db.has_column("User", source)):
+            continue
+        frappe.db.set_value(
+            doctype, {link_field: user}, fieldname,
+            frappe.db.get_value("User", user, source), update_modified=False,
+        )
+
+
+def _delete_user_files(user, image_urls):
+    """Delete files attached to the User record, and the user's own images."""
+    names = set(frappe.get_all(
+        "File",
+        filters={"attached_to_doctype": "User", "attached_to_name": user},
+        pluck="name",
+    ))
+    if image_urls:
+        names.update(frappe.get_all(
+            "File", filters={"owner": user, "file_url": ["in", image_urls]}, pluck="name",
+        ))
+    for name in names:
+        # Permanently: otherwise a copy is kept in Deleted Document.
+        frappe.delete_doc(
+            "File", name, force=True, ignore_permissions=True, delete_permanently=True
+        )
+
+
 @frappe.whitelist()
 def delete_user_account():
     """
@@ -2651,20 +2764,21 @@ def delete_user_account():
 
     This endpoint:
     1. Anonymizes personal data (name, email, bio, phone, etc.)
-    2. Removes enrollment records
+    2. Removes enrollment, progress and certificate records
     3. Anonymizes reviews (keeps ratings, removes reviewer identity)
-    4. Removes course progress records
-    5. Disables the user account
+    4. Removes login, activity and profile records
+    5. Disables the user account and renames it to an anonymous ID
 
-    The actual user record is retained in anonymized form to maintain
-    referential integrity in the database.
+    The user record is retained in anonymized form so that payments stay
+    linked to it. Because it is renamed, the email is free again: signing up
+    with it creates a new, empty account.
 
     Returns:
         dict: {"success": True, "message": str}
     """
+    user = _get_current_user()
     try:
         _require_login()
-        user = _get_current_user()
 
         # Prevent admin self-deletion
         if _has_role(user, "System Manager"):
@@ -2679,18 +2793,31 @@ def delete_user_account():
         anon_email = f"deleted-{anon_id}@anonymized.local"
         anon_name = f"Deleted User {anon_id[:6]}"
 
+        user_meta = frappe.get_meta("User")
+        image_urls = [
+            url for url in frappe.db.get_value(
+                "User", user, ["user_image", "cover_image", "banner_image"]
+            ) if url
+        ]
+
         # 1. Anonymize user record
         frappe.db.set_value(
             "User",
             user,
             {
+                **{f: None for f in _PERSONAL_USER_FIELDS if user_meta.has_field(f)},
                 "first_name": "Deleted",
                 "last_name": "User",
                 "full_name": anon_name,
+                "email": anon_email,
+                "username": None,
                 "bio": "",
                 "location": "",
                 "phone": "",
-                "mobile_no": "",
+                # Unique columns: NULL, not "", or a second deletion collides.
+                "mobile_no": None,
+                "verified_phone": None,
+                "verified_phone_on": None,
                 "birth_date": None,
                 "user_image": "",
                 "interest": "",
@@ -2717,6 +2844,8 @@ def delete_user_account():
         )
         for pr in progress_records:
             frappe.db.delete("LMS Course Progress", pr["name"])
+
+        frappe.defaults.clear_user_default("notification_preferences", user)
 
         # 4. Anonymize reviews (keep the rating data, remove identity)
         reviews = frappe.get_all(
@@ -2745,23 +2874,57 @@ def delete_user_account():
         for cert in certificates:
             frappe.db.delete("LMS Certificate", cert["name"])
 
-        # 6. Remove notification preferences / user settings
-        user_settings = frappe.get_all(
-            "User Settings",
+        # 6. Remove user settings (a raw Frappe table, not a DocType)
+        frappe.db.delete("__UserSettings", {"user": user})
+
+        # 7. Remove the Contact that Frappe creates for each user (it copies
+        #    the name, email and phone)
+        contacts = frappe.get_all(
+            "Contact",
             filters={"user": user},
             fields=["name"],
             limit_page_length=0,
         )
-        for us in user_settings:
-            frappe.db.delete("User Settings", us["name"])
+        for contact in contacts:
+            frappe.db.delete("Contact Email", {"parent": contact["name"]})
+            frappe.db.delete("Contact Phone", {"parent": contact["name"]})
+            frappe.db.delete("Contact", contact["name"])
 
-        # 7. Log the deletion for audit
+        # 8. Remove sessions and the records kept about the account
+        session_ids = frappe.db.sql_list(
+            "SELECT sid FROM `tabSessions` WHERE user = %s", (user,)
+        )
+        frappe.db.delete("Sessions", {"user": user})
+        _delete_user_records(user)
+
+        # 9. Rename the record, which frees the email for a new sign-up
+        _rename_user_record(user, anon_email)
+        _refresh_copied_user_fields(anon_email)
+
+        # 10. Remove uploaded photos, then the comments on the record (deleting
+        #     a file adds one)
+        _delete_user_files(anon_email, image_urls)
+        frappe.db.delete(
+            "Comment", {"reference_doctype": "User", "reference_name": anon_email}
+        )
+
+        # 11. Log the deletion for audit. This and the logout below run as the
+        #     renamed user, so they are not stamped with the old email.
+        frappe.session.user = anon_email
         frappe.log_error(
-            message=f"User account deleted and anonymized: {user} -> {anon_email}",
+            message=f"User account deleted and anonymized: {anon_email}",
             title="GDPR Account Deletion",
         )
 
         frappe.db.commit()
+
+        # Drop cached copies of the old record and its sessions
+        for sid in session_ids:
+            frappe.cache().hdel("session", sid)
+            frappe.cache().hdel("last_db_session_update", sid)
+        frappe.cache().delete_value("enabled_users")
+        frappe.clear_document_cache("User", user)
+        frappe.clear_cache(user=user)
 
         # Clear session
         frappe.local.login_manager.logout()
@@ -2777,6 +2940,9 @@ def delete_user_account():
     except (frappe.AuthenticationError, frappe.ValidationError):
         raise
     except Exception as e:
+        # All or nothing: never leave a half-deleted account behind.
+        frappe.db.rollback()
+        frappe.session.user = user
         frappe.log_error(frappe.get_traceback(), "delete_user_account failed")
         frappe.throw(_("Unable to delete account. Please contact support."))
 

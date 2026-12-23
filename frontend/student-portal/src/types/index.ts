@@ -10,6 +10,16 @@ export interface User {
   enabled: number;
   language: string;
   creation?: string;
+  /** Confirmed by SMS; used for phone login. */
+  verified_phone?: string | null;
+  /** Signed up by phone: `email` is a placeholder, so never show it. */
+  phone_only?: boolean;
+  /** Saved on the Profile page; empty until the student changes one. */
+  notification_preferences?: {
+    email_notifications?: boolean;
+    course_updates?: boolean;
+    promotional_emails?: boolean;
+  };
 }
 
 export interface Course {

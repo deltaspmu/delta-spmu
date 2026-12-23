@@ -209,8 +209,17 @@ def initialize_transaction(transaction_doc, currency="ETB"):
         },
     }
 
-    if txn.phone:
-        payload["phone_number"] = txn.phone
+    phone = txn.phone
+    # Phone-only students have a placeholder address. Leave it out so Chapa does
+    # not mail receipts into the void, and identify them by number instead.
+    from lms.lms.phone_auth import is_placeholder_email
+
+    if is_placeholder_email(student.email):
+        payload.pop("email")
+        phone = phone or student.get("verified_phone")
+    if phone:
+        # Chapa takes local format: 09xxxxxxxx / 07xxxxxxxx.
+        payload["phone_number"] = "0" + phone[4:] if phone.startswith("+251") else phone
 
     # For international (USD) payments, attach subaccount if configured
     if currency == "USD":

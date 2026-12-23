@@ -254,3 +254,27 @@ _migrate_doctypes) are now vendored in `backend/frappe-lms/lms/lms/`.
 - Prod email CRM stack is placeholder-only scaffolding (never activated); staging doesn't replicate it.
 - Marketing S3 + CloudFront + assets bucket are empty/unused (site moved to Vercel).
 - Docs history: DNS is at **GoDaddy** (not Cloudflare as DEPLOYMENT_GUIDE.md once said); old EC2 IP `18.194.169.111` is dead — live is `3.126.36.245`.
+
+## Phone login (SMS codes)
+
+Students can sign up and log in with an Ethiopian mobile number. Code:
+`lms/lms/phone_auth.py` (login) and `lms/lms/sms.py` (SMS providers). It stays
+hidden until it is switched on per environment.
+
+| `site_config` key | Value |
+|---|---|
+| `phone_auth_enabled` | `1` to show it; `0` returns the portal to email login |
+| `sms_provider` | `smshub`, or `log` on local dev (sends nothing) |
+| `smshub_api_key` | From the SMSHub dashboard. Never commit it |
+| `sms_daily_cap` | Most login codes per day (default 400) |
+| `throttle_user_limit` | Frappe's cap on new accounts per hour, default 60. Raise it before a campaign |
+
+Backend deploys add the needed `User` fields. On local dev run:
+
+```bash
+bench --site lms.localhost execute lms.lms._migrate_doctypes.run
+bench --site lms.localhost set-config sms_provider log
+bench --site lms.localhost set-config phone_auth_enabled 1
+```
+
+With the `log` provider, codes are printed in the `bench start` output.
